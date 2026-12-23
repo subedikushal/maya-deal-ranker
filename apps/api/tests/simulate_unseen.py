@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
 """
 simulate_unseen.py — 52-Week Latent Ground-Truth Oracle Simulator for Maya's
-Real Estate Deal-Ranking Engine (Gemini v2 vs. 3 Naive Baselines).
+Real Estate Deal-Ranking Engine (BayesGate v2 vs. 3 Naive Baselines).
 
 Design guarantees:
   1. Zero Oracle Leakage: Latent ground-truth dicts (`true_*`) are stored in a
      separate mapping and NEVER passed to any ranker. All 4 rankers receive
      fresh deep-copied 18-column vendor CSV dicts matching `sample_input_3.csv`.
   2. Unseen Markets: All 10 U.S. metros fall outside `market_data.CITY_MARKET_PARAMS`
-     (so Gemini v2 sees only `STATE_DEFAULT` fallbacks while true county tax rates
+     (so BayesGate v2 sees only `STATE_DEFAULT` fallbacks while true county tax rates
      vary by Uniform(0.88, 1.15) around each state baseline).
   3. Real Geography: Valid parcels use real 2026 U.S. Census ZCTAs loaded from
      `reference/zcta_2026.txt`; corrupt parcels use real non-ZCTA PO-Box/unique
      ZIPs verified absent from `zcta_2026.txt`.
   4. Reproducible & Fast: Fixed `seed=2026`, `52 weeks x 40 listings = 2,080`
-     properties, `n_mc=1000` inside Gemini v2. Excludes wall-clock timing from
+     properties, `n_mc=1000` inside BayesGate v2. Excludes wall-clock timing from
      reproducibility hash (`reproducibility_sha256`).
 """
 
@@ -76,8 +76,8 @@ REPORT_MD = BASE_DIR / "SIMULATION_REPORT.md"
 SIM_SEED = 2026
 N_WEEKS = 52
 LISTINGS_PER_WEEK = 40
-N_MC_GEMINI = 1000
-GEMINI_SEED = 42
+N_MC_BAYESGATE = 1000
+BAYESGATE_SEED = 42
 N_BOOTSTRAP = 2000
 BOOT_SEED = 2026 + 999
 
@@ -747,9 +747,9 @@ def _assert_zero_leakage(batch: List[Dict[str, Any]]) -> None:
             raise AssertionError(f"Oracle leakage / schema violation: {set(row.keys()) ^ expected}")
 
 
-def ranker_gemini_v2(batch: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+def ranker_bayesgate_v2(batch: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
     _assert_zero_leakage(batch)
-    recs = rank_properties(batch, n_mc=N_MC_GEMINI, seed=GEMINI_SEED, levered=True, enforce_zcta=True)
+    recs = rank_properties(batch, n_mc=N_MC_BAYESGATE, seed=BAYESGATE_SEED, levered=True, enforce_zcta=True)
     picks = []
     for r in recs:
         if r["bucket"] == "PASS":
@@ -836,7 +836,7 @@ def ranker_minmax_weighted(batch: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
 
 
 RANKERS: List[Tuple[str, Callable[[List[Dict[str, Any]]], List[Dict[str, Any]]]]] = [
-    ("Gemini v2", ranker_gemini_v2),
+    ("BayesGate v2", ranker_bayesgate_v2),
     ("Naive 70%-Rule", ranker_naive_70),
     ("Naive 1%-Rule", ranker_naive_1pct),
     ("Min-Max Weighted Sum", ranker_minmax_weighted),
@@ -1025,28 +1025,28 @@ def _safe_wilcoxon(diffs: np.ndarray) -> Dict[str, Any]:
 
 
 def compute_paired_tests(
-    gemini_weeks: List[Dict[str, Any]],
+    bayesgate_weeks: List[Dict[str, Any]],
     base_weeks: List[Dict[str, Any]],
     boot_rng: np.random.Generator,
 ) -> Dict[str, Any]:
-    n = len(gemini_weeks)
+    n = len(bayesgate_weeks)
     assert n == len(base_weeks)
 
-    g_tot = np.array([w["weekly_total_value"] for w in gemini_weeks], dtype=float)
+    g_tot = np.array([w["weekly_total_value"] for w in bayesgate_weeks], dtype=float)
     b_tot = np.array([w["weekly_total_value"] for w in base_weeks], dtype=float)
-    g_reg = np.array([w["opportunity_regret"] for w in gemini_weeks], dtype=float)
+    g_reg = np.array([w["opportunity_regret"] for w in bayesgate_weeks], dtype=float)
     b_reg = np.array([w["opportunity_regret"] for w in base_weeks], dtype=float)
-    g_blw = np.array([w["n_blowups"] for w in gemini_weeks], dtype=float)
+    g_blw = np.array([w["n_blowups"] for w in bayesgate_weeks], dtype=float)
     b_blw = np.array([w["n_blowups"] for w in base_weeks], dtype=float)
-    g_ndcg = np.array([w["ndcg_at_3"] for w in gemini_weeks], dtype=float)
+    g_ndcg = np.array([w["ndcg_at_3"] for w in bayesgate_weeks], dtype=float)
     b_ndcg = np.array([w["ndcg_at_3"] for w in base_weeks], dtype=float)
-    g_prec = np.array([w["precision_at_3"] for w in gemini_weeks], dtype=float)
+    g_prec = np.array([w["precision_at_3"] for w in bayesgate_weeks], dtype=float)
     b_prec = np.array([w["precision_at_3"] for w in base_weeks], dtype=float)
 
-    g_wins_w = np.array([w["n_wins"] for w in gemini_weeks], dtype=float)
-    g_npicks_w = np.array([w["n_picks"] for w in gemini_weeks], dtype=float)
-    g_blws_w = np.array([w["n_blowups"] for w in gemini_weeks], dtype=float)
-    g_sumv_w = np.array([w["weekly_total_value"] for w in gemini_weeks], dtype=float)
+    g_wins_w = np.array([w["n_wins"] for w in bayesgate_weeks], dtype=float)
+    g_npicks_w = np.array([w["n_picks"] for w in bayesgate_weeks], dtype=float)
+    g_blws_w = np.array([w["n_blowups"] for w in bayesgate_weeks], dtype=float)
+    g_sumv_w = np.array([w["weekly_total_value"] for w in bayesgate_weeks], dtype=float)
 
     b_wins_w = np.array([w["n_wins"] for w in base_weeks], dtype=float)
     b_npicks_w = np.array([w["n_picks"] for w in base_weeks], dtype=float)
@@ -1152,14 +1152,14 @@ def extract_trap_examples(
     raw_rows_by_id: Dict[str, Dict[str, Any]],
     truth_by_id_all: Dict[str, Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
-    """Select 3 distinct, illustrative real trap cases avoided by Gemini v2."""
-    gemini_by_wk = {
+    """Select 3 distinct, illustrative real trap cases avoided by BayesGate v2."""
+    bayesgate_by_wk = {
         w["week"]: w
-        for w in all_weeks_data["Gemini v2"]
+        for w in all_weeks_data["BayesGate v2"]
     }
-    gemini_picked_ids_by_wk = {
+    bayesgate_picked_ids_by_wk = {
         wk: {p["id"] for p in gw["picks"]}
-        for wk, gw in gemini_by_wk.items()
+        for wk, gw in bayesgate_by_wk.items()
     }
     examples: List[Dict[str, Any]] = []
     used_ids: set[str] = set()
@@ -1168,7 +1168,7 @@ def extract_trap_examples(
         best = None
         best_loss = 1e18
         for w in all_weeks_data[ranker_name]:
-            g_ids = gemini_picked_ids_by_wk[w["week"]]
+            g_ids = bayesgate_picked_ids_by_wk[w["week"]]
             for p in w["picks"]:
                 pid = p["id"]
                 if pid in g_ids or pid in used_ids:
@@ -1204,8 +1204,8 @@ def extract_trap_examples(
                 "true_flip_nfp": tr["true_flip_nfp"],
                 "true_bh_cf_mo": tr["true_bh_cf_mo"],
                 "ranker_realized_value": p["realized_track_value"],
-                "gemini_decision": gemini_by_wk[w["week"]]["gemini_bucket_of"].get(p["id"], "NOT_IN_PASS"),
-                "gemini_reason": gemini_by_wk[w["week"]]["gemini_reason_of"].get(p["id"], ""),
+                "bayesgate_decision": bayesgate_by_wk[w["week"]]["bayesgate_bucket_of"].get(p["id"], "NOT_IN_PASS"),
+                "bayesgate_reason": bayesgate_by_wk[w["week"]]["bayesgate_reason_of"].get(p["id"], ""),
             })
 
     # Trap 1: PO-Box / Corrupt / Negative-repair / sqft=0 trap hit by a baseline
@@ -1311,13 +1311,13 @@ def write_report(payload: Dict[str, Any]) -> None:
 
     # Statistical tests table
     st_lines = [
-        "| Comparison (Gemini v2 − Baseline) | Win Rate Δ (pp, 95% CI) | Blowup Δ (pp, 95% CI) | Val/Pick Δ (95% CI) | Weekly Total Δ (95% CI, Wilcoxon p) | Regret Δ (95% CI, Wilcoxon p) | NDCG@3 Δ (95% CI, p) | Prec@3 Δ (95% CI, p) |",
+        "| Comparison (BayesGate v2 − Baseline) | Win Rate Δ (pp, 95% CI) | Blowup Δ (pp, 95% CI) | Val/Pick Δ (95% CI) | Weekly Total Δ (95% CI, Wilcoxon p) | Regret Δ (95% CI, Wilcoxon p) | NDCG@3 Δ (95% CI, p) | Prec@3 Δ (95% CI, p) |",
         "| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |",
     ]
     for bnm in names[1:]:
         s = st[bnm]
         st_lines.append(
-            f"| Gemini v2 vs {bnm} | "
+            f"| BayesGate v2 vs {bnm} | "
             f"{s['win_rate_diff_pp']['point']:+.2f} [{s['win_rate_diff_pp']['ci95'][0]:+.2f}, {s['win_rate_diff_pp']['ci95'][1]:+.2f}] | "
             f"{s['blowup_rate_diff_pp']['point']:+.2f} [{s['blowup_rate_diff_pp']['ci95'][0]:+.2f}, {s['blowup_rate_diff_pp']['ci95'][1]:+.2f}] | "
             f"{_fmt_money(s['mean_value_per_pick_diff']['point'])} [{_fmt_money(s['mean_value_per_pick_diff']['ci95'][0])}, {_fmt_money(s['mean_value_per_pick_diff']['ci95'][1])}] | "
@@ -1349,10 +1349,10 @@ def write_report(payload: Dict[str, Any]) -> None:
             f"Rent {_fmt_money(ex['feed_rent'])}/mo feed vs {_fmt_money(ex['true_rent'])}/mo true\n"
             f"- **Realized Ground Truth:** Flip NFP = {_fmt_money(ex['true_flip_nfp'])}, BH Cash Flow = {_fmt_money(ex['true_bh_cf_mo'])}/mo\n"
             f"- **Outcome:** **`{ex['caught_by_ranker']}`** picked it and realized **{_fmt_money(ex['ranker_realized_value'])}** | "
-            f"**Gemini v2** classified it as **`{ex['gemini_decision']}`** (`{ex['gemini_reason']}`)"
+            f"**BayesGate v2** classified it as **`{ex['bayesgate_decision']}`** (`{ex['bayesgate_reason']}`)"
         )
 
-    md = f"""# 52-Week Latent Ground-Truth Oracle Simulation Report (Gemini v2)
+    md = f"""# 52-Week Latent Ground-Truth Oracle Simulation Report (BayesGate v2)
 
 Generated programmatically from [`output/simulation_52wk_results.json`](output/simulation_52wk_results.json) by [`simulate_unseen.py`](simulate_unseen.py).
 Runtime: **{meta['runtime_sec']:.2f}s** | Reproducibility SHA-256 (excluding timing): `{meta['reproducibility_sha256']}` | Seed: `{cfg['sim_seed']}`.
@@ -1363,8 +1363,8 @@ Runtime: **{meta['runtime_sec']:.2f}s** | Reproducibility SHA-256 (excluding tim
 
 {metrics_table(ov)}
 
-- **Bottom Line:** Across **52 weeks** and **10 unseen U.S. metros** (zero overlap with `market_data.CITY_MARKET_PARAMS`), **Gemini v2** achieved a **{ov['Gemini v2']['top3_win_rate_pct']:.1f}%** Top-3 True Win Rate and **{ov['Gemini v2']['blowup_rate_pct']:.1f}%** Blowup Rate (with **{ov['Gemini v2']['dead_corrupt_pick_rate_pct']:.1f}%** dead/corrupt parcel picks) across **{ov['Gemini v2']['n_picks']}** deployed picks, generating **{_fmt_money(ov['Gemini v2']['mean_econ_value_per_pick'])}** mean realized value per pick and **{_fmt_money(ov['Gemini v2']['total_52wk_value'])}** cumulative 52-week portfolio value.
-- **Scale & Selectivity:** Rather than forcing 156 picks blindly, Gemini v2 respects **Empty-Inbox Honesty** when no deal clears Stage-1 non-compensatory gates ({ov['Gemini v2']['n_empty_inbox_weeks']}/52 empty weeks).
+- **Bottom Line:** Across **52 weeks** and **10 unseen U.S. metros** (zero overlap with `market_data.CITY_MARKET_PARAMS`), **BayesGate v2** achieved a **{ov['BayesGate v2']['top3_win_rate_pct']:.1f}%** Top-3 True Win Rate and **{ov['BayesGate v2']['blowup_rate_pct']:.1f}%** Blowup Rate (with **{ov['BayesGate v2']['dead_corrupt_pick_rate_pct']:.1f}%** dead/corrupt parcel picks) across **{ov['BayesGate v2']['n_picks']}** deployed picks, generating **{_fmt_money(ov['BayesGate v2']['mean_econ_value_per_pick'])}** mean realized value per pick and **{_fmt_money(ov['BayesGate v2']['total_52wk_value'])}** cumulative 52-week portfolio value.
+- **Scale & Selectivity:** Rather than forcing 156 picks blindly, BayesGate v2 respects **Empty-Inbox Honesty** when no deal clears Stage-1 non-compensatory gates ({ov['BayesGate v2']['n_empty_inbox_weeks']}/52 empty weeks).
 
 ---
 
@@ -1376,7 +1376,7 @@ Runtime: **{meta['runtime_sec']:.2f}s** | Reproducibility SHA-256 (excluding tim
 
 {chr(10).join(ei_lines)}
 
-*Note on lagging downturn comps:* In Downturn weeks (`ARV -15%`, `hold +45d`), vendor feeds report pre-crash comps without a macro warning, so single-week listing-level rankers cannot anticipate an unannounced market-wide `-15%` repricing on 0-winner weeks. Even blind to the macro shock, Gemini v2 preserves materially more value and cuts Opportunity Regret sharply relative to all three baselines.
+*Note on lagging downturn comps:* In Downturn weeks (`ARV -15%`, `hold +45d`), vendor feeds report pre-crash comps without a macro warning, so single-week listing-level rankers cannot anticipate an unannounced market-wide `-15%` repricing on 0-winner weeks. Even blind to the macro shock, BayesGate v2 preserves materially more value and cuts Opportunity Regret sharply relative to all three baselines.
 
 ### Dead / Corrupt Pick Breakdown (Root Cause)
 
@@ -1384,7 +1384,7 @@ Runtime: **{meta['runtime_sec']:.2f}s** | Reproducibility SHA-256 (excluding tim
 
 ---
 
-## 3. Paired Statistical Tests (Gemini v2 vs. Baselines, n = 52 Weeks)
+## 3. Paired Statistical Tests (BayesGate v2 vs. Baselines, n = 52 Weeks)
 
 Paired week-level cluster bootstrap (**{cfg['n_bootstrap']:,}** resamples, deterministic seed `{cfg['boot_seed']}`) for 95% confidence intervals, plus paired Wilcoxon signed-rank tests (`zero_method="wilcox"`) on weekly totals, opportunity regret, NDCG@3, and Precision@3.
 
@@ -1397,14 +1397,14 @@ Paired week-level cluster bootstrap (**{cfg['n_bootstrap']:,}** resamples, deter
 Appending **one single strictly inferior decoy listing** (`list_price = $1,200,000`, `ARV = $300,000`, `repair = $260,000`, `rent = $600/mo`) to each weekly batch stretches batch min-max denominators without entering Top 3 itself.
 
 - **Min-Max Weighted Sum:** Top-3 ordered list changed in **{iia['minmax_reversals']}/{iia['n_weeks_tested']} weeks ({iia['minmax_reversal_rate_pct']:.1f}%)**; decoy entered Top 3 in **{iia['minmax_decoy_entered_top3']}** weeks.
-- **Gemini v2 (tested across all {iia['gemini_weeks_checked']} weeks):** Top-3 ordered list changed in **{iia['gemini_reversals']}/{iia['gemini_weeks_checked']} weeks ({iia['gemini_reversal_rate_pct']:.1f}%)** (strictly IIA-invariant by construction via fixed anchors and per-property CRN seeds).
+- **BayesGate v2 (tested across all {iia['bayesgate_weeks_checked']} weeks):** Top-3 ordered list changed in **{iia['bayesgate_reversals']}/{iia['bayesgate_weeks_checked']} weeks ({iia['bayesgate_reversal_rate_pct']:.1f}%)** (strictly IIA-invariant by construction via fixed anchors and per-property CRN seeds).
 
 ---
 
 ## 5. Methodology, Unseen Markets & Zero-Leakage Guarantee
 
 - **Scale & Macro Schedule:** `52 weeks × 40 listings = 2,080 properties`, `seed = 2026`, shuffled deterministically across `28` Baseline weeks, `8` High-Rate Stress weeks (true perm `8.75%`, bridge `12.5%`), `8` Downturn / ARV-Compression weeks (true ARV `-15%`, hold `+45d`), and `8` Heavy-Corruption Vendor weeks (`25%` defect rate vs `8%` baseline).
-- **10 Unseen U.S. Metros:** Phoenix AZ, Tampa FL, Cleveland OH, Detroit MI, Birmingham AL, Denver CO, Philadelphia PA, Raleigh NC, San Antonio TX, Pittsburgh PA. All 10 trigger `STATE_DEFAULT` (`pi = 0.05`) in Gemini v2 while latent county taxes deviate by `Uniform(0.88, 1.15)` around each state baseline. Valid parcels sample real 2026 Census ZCTAs from `reference/zcta_2026.txt`; corrupt PO-Box parcels sample verified non-ZCTA ZIPs absent from `zcta_2026.txt`.
+- **10 Unseen U.S. Metros:** Phoenix AZ, Tampa FL, Cleveland OH, Detroit MI, Birmingham AL, Denver CO, Philadelphia PA, Raleigh NC, San Antonio TX, Pittsburgh PA. All 10 trigger `STATE_DEFAULT` (`pi = 0.05`) in BayesGate v2 while latent county taxes deviate by `Uniform(0.88, 1.15)` around each state baseline. Valid parcels sample real 2026 Census ZCTAs from `reference/zcta_2026.txt`; corrupt PO-Box parcels sample verified non-ZCTA ZIPs absent from `zcta_2026.txt`.
 - **Zero Oracle Leakage:** Latent `true_*` ground-truth dictionaries are stored strictly outside all ranker calls. Every ranker receives a fresh `copy.deepcopy` of the exact **18-column CSV feed schema** (`id, address, city, state, zip, property_type, beds, baths, sqft, year_built, lot_sqft, list_price, arv_estimate, repair_estimate, rent_estimate_monthly, days_listed, status, source`), omitting `hoa_monthly`. A runtime assertion verifies schema equality on every call.
 - **Noisy Vendor Feed Diagnostics (realized over 2,080 listings):**
   - Median `feed_rehab / true_rehab`: **{diag['median_rehab_ratio']:.3f}** (underestimation: **{(1.0 - diag['median_rehab_ratio']) * 100:.1f}%** low)
@@ -1417,7 +1417,7 @@ Appending **one single strictly inferior decoy listing** (`list_price = $1,200,0
 
 ---
 
-## 6. Concrete Simulated Trap Examples Avoided by Gemini v2
+## 6. Concrete Simulated Trap Examples Avoided by BayesGate v2
 
 {chr(10).join([tb + chr(10) for tb in trap_blocks])}
 """
@@ -1446,9 +1446,9 @@ def main() -> None:
 
     minmax_reversals = 0
     minmax_decoy_entered = 0
-    gemini_iia_checked = 0
-    gemini_reversals = 0
-    gemini_checked_regimes: set[str] = set()
+    bayesgate_iia_checked = 0
+    bayesgate_reversals = 0
+    bayesgate_checked_regimes: set[str] = set()
 
     for w_idx, regime in enumerate(regime_schedule, start=1):
         vendor_rows, truth_by_id, w_stats = generate_week(w_idx, regime, metros, rng)
@@ -1462,21 +1462,21 @@ def main() -> None:
         for dk, dv in w_stats["defects"].items():
             agg_defects[dk] = agg_defects.get(dk, 0) + dv
 
-        # Run Gemini v2 once and keep bucket/reason map for trap inspection (strictly zero leakage!)
-        gemini_full = rank_properties(copy.deepcopy(vendor_rows), n_mc=N_MC_GEMINI, seed=GEMINI_SEED, levered=True, enforce_zcta=True)
-        g_bucket_of = {r["prop"]["id"]: r["bucket"] for r in gemini_full}
-        g_reason_of = {r["prop"]["id"]: r["rank_explanation"] for r in gemini_full}
+        # Run BayesGate v2 once and keep bucket/reason map for trap inspection (strictly zero leakage!)
+        bayesgate_full = rank_properties(copy.deepcopy(vendor_rows), n_mc=N_MC_BAYESGATE, seed=BAYESGATE_SEED, levered=True, enforce_zcta=True)
+        g_bucket_of = {r["prop"]["id"]: r["bucket"] for r in bayesgate_full}
+        g_reason_of = {r["prop"]["id"]: r["rank_explanation"] for r in bayesgate_full}
         g_picks = [
             {"id": r["prop"]["id"], "track": r["best_track"], "score": float(r["best_s_adj"]), "conditional": bool(r["conditional_pick"])}
-            for r in gemini_full if r["bucket"] == "PASS"
+            for r in bayesgate_full if r["bucket"] == "PASS"
         ][:3]
 
         # Run the 3 baselines on fresh deep-copied 18-column vendor dicts
-        ranker_picks_map: Dict[str, List[Dict[str, Any]]] = {"Gemini v2": g_picks}
+        ranker_picks_map: Dict[str, List[Dict[str, Any]]] = {"BayesGate v2": g_picks}
         for name, fn in RANKERS[1:]:
             ranker_picks_map[name] = fn(copy.deepcopy(vendor_rows))
 
-        # Check Gemini v2 IIA across all 52 weeks (confirm 0 reversals)
+        # Check BayesGate v2 IIA across all 52 weeks (confirm 0 reversals)
         decoy = make_iia_decoy(w_idx, metros)
         mm_base_ids = [p["id"] for p in ranker_picks_map["Min-Max Weighted Sum"]]
         mm_aug_ids = [p["id"] for p in ranker_minmax_weighted(copy.deepcopy(vendor_rows) + [copy.deepcopy(decoy)])]
@@ -1485,14 +1485,14 @@ def main() -> None:
         if mm_base_ids != mm_aug_ids:
             minmax_reversals += 1
 
-        # Check Gemini v2 IIA across all 52 weeks (confirm 0 reversals)
+        # Check BayesGate v2 IIA across all 52 weeks (confirm 0 reversals)
         g_base_ids = [p["id"] for p in g_picks]
-        g_aug = ranker_gemini_v2(copy.deepcopy(vendor_rows) + [copy.deepcopy(decoy)])
+        g_aug = ranker_bayesgate_v2(copy.deepcopy(vendor_rows) + [copy.deepcopy(decoy)])
         g_aug_ids = [p["id"] for p in g_aug]
-        gemini_iia_checked += 1
-        gemini_checked_regimes.add(regime)
+        bayesgate_iia_checked += 1
+        bayesgate_checked_regimes.add(regime)
         if g_base_ids != g_aug_ids:
-            gemini_reversals += 1
+            bayesgate_reversals += 1
 
         n_oracle_winners = sum(1 for t in truth_by_id.values() if t["true_is_winner"] and t["true_economic_value"] > 0.0)
 
@@ -1524,9 +1524,9 @@ def main() -> None:
                 "precision_at_3": round(prec3, 6),
                 "picks": eval_picks,
             }
-            if name == "Gemini v2":
-                rec["gemini_bucket_of"] = g_bucket_of
-                rec["gemini_reason_of"] = g_reason_of
+            if name == "BayesGate v2":
+                rec["bayesgate_bucket_of"] = g_bucket_of
+                rec["bayesgate_reason_of"] = g_reason_of
             all_weeks_data[name].append(rec)
 
     # Aggregate overall & per-regime metrics
@@ -1555,7 +1555,7 @@ def main() -> None:
     # Paired bootstrap 95% CIs & Wilcoxon signed-rank tests
     boot_rng = np.random.default_rng(BOOT_SEED)
     stat_tests = {
-        bname: compute_paired_tests(all_weeks_data["Gemini v2"], all_weeks_data[bname], boot_rng)
+        bname: compute_paired_tests(all_weeks_data["BayesGate v2"], all_weeks_data[bname], boot_rng)
         for bname, _ in RANKERS[1:]
     }
 
@@ -1564,7 +1564,7 @@ def main() -> None:
     # Strip verbose per-property maps before saving JSON
     compact_weekly = {
         name: [
-            {k: v for k, v in w.items() if k not in ("gemini_bucket_of", "gemini_reason_of")}
+            {k: v for k, v in w.items() if k not in ("bayesgate_bucket_of", "bayesgate_reason_of")}
             for w in all_weeks_data[name]
         ]
         for name, _ in RANKERS
@@ -1578,8 +1578,8 @@ def main() -> None:
             "total_properties": N_WEEKS * LISTINGS_PER_WEEK,
             "regimes": REGIME_COUNTS,
             "unseen_metros": [f"{m['city']}, {m['state']}" for m in UNSEEN_METROS],
-            "n_mc_gemini": N_MC_GEMINI,
-            "gemini_seed": GEMINI_SEED,
+            "n_mc_bayesgate": N_MC_BAYESGATE,
+            "bayesgate_seed": BAYESGATE_SEED,
             "n_bootstrap": N_BOOTSTRAP,
             "boot_seed": BOOT_SEED,
             "dead_deal_penalty": DEAD_DEAL_PENALTY,
@@ -1600,9 +1600,9 @@ def main() -> None:
             "minmax_reversals": minmax_reversals,
             "minmax_reversal_rate_pct": round(100.0 * minmax_reversals / N_WEEKS, 2),
             "minmax_decoy_entered_top3": minmax_decoy_entered,
-            "gemini_weeks_checked": gemini_iia_checked,
-            "gemini_reversals": gemini_reversals,
-            "gemini_reversal_rate_pct": round(100.0 * gemini_reversals / max(gemini_iia_checked, 1), 2),
+            "bayesgate_weeks_checked": bayesgate_iia_checked,
+            "bayesgate_reversals": bayesgate_reversals,
+            "bayesgate_reversal_rate_pct": round(100.0 * bayesgate_reversals / max(bayesgate_iia_checked, 1), 2),
         },
         "trap_examples": trap_examples,
         "weekly_summary": compact_weekly,
@@ -1630,7 +1630,7 @@ def main() -> None:
             f"blowup={m['blowup_rate_pct']:5.1f}% | mean_val=${m['mean_econ_value_per_pick']:9,.0f} | "
             f"NDCG@3={m['ndcg_at_3']:.3f} | regret=${m['mean_opportunity_regret']:8,.0f}"
         )
-    print(f"IIA reversals: Min-Max={minmax_reversals}/{N_WEEKS}, Gemini v2={gemini_reversals}/{gemini_iia_checked}")
+    print(f"IIA reversals: Min-Max={minmax_reversals}/{N_WEEKS}, BayesGate v2={bayesgate_reversals}/{bayesgate_iia_checked}")
 
 
 if __name__ == "__main__":

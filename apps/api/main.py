@@ -60,9 +60,9 @@ from market_data import resolve_market
 from rank_properties import CSV_COLUMNS, _clean_str, _normalize_zip, _parse_float, _parse_int, _record_to_row
 
 app = FastAPI(
-    title="DealLens API — Gemini v2 Property Ranker",
+    title="DealLens API — BayesGate v2 Property Ranker",
     version="2.0.0",
-    description="Track 1 Investor Marketplace backend powered by the formally verified Gemini v2 engine.",
+    description="Track 1 Investor Marketplace backend powered by the formally verified BayesGate v2 engine (Bayesian Gated Multi-Track Underwriting Engine).",
 )
 
 app.add_middleware(
@@ -435,7 +435,7 @@ def health() -> Dict[str, Any]:
         "status": "ok",
         "db": mode,
         "listing_count": cnt,
-        "engine_version": "gemini-v2",
+        "engine_version": "bayesgate-v2",
     }
 
 

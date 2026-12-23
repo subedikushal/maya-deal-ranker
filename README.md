@@ -1,7 +1,9 @@
 # DealLens — Maya's Investor Deal Ranker
 
-A mobile-first real estate underwriting and ranking app that helps Maya narrow ~40 weekly property listings down to the **top 3 worth inspecting first** in under 30 seconds — with transparent Flip, Buy-and-Hold, and BRRRR math, live stress testing, and persistent Postgres shortlists.
+A mobile-first real estate underwriting and ranking app powered by **BayesGate v2** (*Bayesian Gated Multi-Track Underwriting Engine*) that helps Maya narrow ~40 weekly property listings down to the **top 3 worth inspecting first** in under 30 seconds — with transparent Flip, Buy-and-Hold, and BRRRR math, live stress testing, and persistent Postgres shortlists.
 
+**Author:** Kushal Subedi — PhD Student in Computer Science, Kennesaw State University (Georgia, US)  
+**Contact & Profile:** [subedikushal@proton.me](mailto:subedikushal@proton.me) · [Website](https://ksubedi.com.np/) · [Resume](https://ksubedi.com.np/resume/) ([PDF](https://ksubedi.com.np/resume.pdf)) · [LinkedIn](https://www.linkedin.com/in/subedikushal/) · [GitHub](https://github.com/subedikushal)  
 **Live URL:** https://maya-deal-ranker.vercel.app  
 **Track:** Track 1 — Investor Marketplace  
 **Repo URL:** https://github.com/subedikushal/maya-deal-ranker  
@@ -29,7 +31,7 @@ Open https://maya-deal-ranker.vercel.app (no login required):
 Full details in [DECISION_LOG.md](DECISION_LOG.md). Top three:
 
 1. **Three separate strategy tracks + Stage-1 non-compensatory gates:** A Flip, Buy-and-Hold, and BRRRR cannot share one blended score. Bad debt coverage or missing margin cannot be offset by high points elsewhere.
-2. **Scale-invariant Bayesian Flip scoring + fixed anchors (strict IIA):** Unscaled dollar Flip anchors biased thin-margin big houses. Gemini v2 uses `Margin_ARV [10%, 26%]`, raised-cap `EAR_+30d [25%, 250%]`, and one-sided Bayesian Winner's-Curse `P(NFP >= max($30k, 10% ARV))`, keeping fixed anchors so junk listings never reshuffle the Top 3 (`0/52` IIA rank reversals vs. `48/52` for min-max weighted sum).
+2. **Scale-invariant Bayesian Flip scoring + fixed anchors (strict IIA):** Unscaled dollar Flip anchors biased thin-margin big houses. BayesGate v2 uses `Margin_ARV [10%, 26%]`, raised-cap `EAR_+30d [25%, 250%]`, and one-sided Bayesian Winner's-Curse `P(NFP >= max($30k, 10% ARV))`, keeping fixed anchors so junk listings never reshuffle the Top 3 (`0/52` IIA rank reversals vs. `48/52` for min-max weighted sum).
 3. **Keep the verified Python engine on FastAPI (Vercel Services) + Neon Postgres:** Avoids rewriting 1,500+ lines of audited math in TypeScript so the exact `23/23` formally verified code runs in production at **`$0/mo`**.
 
 ## Architecture
@@ -39,7 +41,7 @@ Browser (Desktop / Mobile, Vite + React 19 + TypeScript + Tailwind v4)
    │  /api/*                                      /*
    ▼                                              ▼
 Vercel Services (single deployment, hobby plan, $0/mo)
-   ├─ backend: FastAPI (Python 3.12) + Gemini v2 engine (`engine.py`, `market_data.py`, `zcta_2026.txt`)
+   ├─ backend: FastAPI (Python 3.12) + BayesGate v2 engine (`engine.py`, `market_data.py`, `zcta_2026.txt`)
    │     └─ psycopg v3 (per-request autocommit) ──► Neon Postgres Free (`free_v3`, iad1, $0/mo)
    │           Tables: `listings`, `app_settings`, `ranking_cache`
    └─ frontend: Vite static SPA (`dist/`)

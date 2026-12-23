@@ -853,7 +853,7 @@ def _build_cache_key(raw_rows: List[Dict[str, Any]], settings: Dict[str, Any]) -
         f"{r['id']}|{r.get('updated_at','')}|{int(bool(r.get('is_shortlisted')))}|{r.get('verified_arv')}|{r.get('verified_rent')}|{r.get('hoa_monthly')}"
         for r in raw_rows
     ]
-    return f"v2|{settings['levered']}|{settings['enforce_zcta']}|{settings['n_mc']}|{settings['seed']}|{len(raw_rows)}|{'~'.join(stamp_parts)}"
+    return f"bayesgate-v2|{settings['levered']}|{settings['enforce_zcta']}|{settings['n_mc']}|{settings['seed']}|{len(raw_rows)}|{'~'.join(stamp_parts)}"
 
 
 def compute_ranked_records(raw_rows: List[Dict[str, Any]], settings: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -927,7 +927,7 @@ def get_or_compute_ranking(force_recompute: bool = False) -> Dict[str, Any]:
     top_3 = [item for item in items if item.get("is_top_3")]
     payload = sanitize_json(
         {
-            "engine_version": "gemini-v2",
+            "engine_version": "bayesgate-v2",
             "computed_at": _now_iso(),
             "compute_ms": elapsed_ms,
             "settings": settings,

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 test_ranker.py — Automated parity, dirty-CSV, unseen-state, IIA invariance,
-and output-integrity verification suite for /Users/ksubedi1/maya-ranking/gemini-algorithm.
+and output-integrity verification suite for the BayesGate v2 engine.
 """
 
 from __future__ import annotations

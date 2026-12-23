@@ -19,7 +19,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
             <ShieldCheck className="h-5 w-5 text-emerald-600" />
             <div>
               <h2 className="text-base font-bold text-slate-900">Math, Formal Proofs & 52-Week Benchmark</h2>
-              <p className="text-xs text-slate-500">Why you can audit and trust every score.</p>
+              <p className="text-xs text-slate-500">BayesGate v2 — Bayesian Gated Multi-Track Underwriting Engine.</p>
             </div>
           </div>
           <button
@@ -32,6 +32,13 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto p-5 text-sm text-slate-700">
+          <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-800">5-Second Summary</p>
+            <p className="mt-1 text-xs leading-relaxed text-emerald-950 sm:text-sm">
+              Across 52 simulated weeks (2,080 unseen listings), <strong>BayesGate v2</strong> cut blown-up flips in half vs. the 70% Rule (<strong>11.0%</strong> vs. 22.4%) and picked 8× fewer dead/corrupt listings (<strong>1.9%</strong> vs. 15.4%) while winning <strong>62.6%</strong> of picks.
+            </p>
+          </div>
+
           <section className="space-y-1.5">
             <h3 className="font-bold text-slate-900">1. Why Flip, Buy-and-Hold & BRRRR Cannot Share One Score</h3>
             <p className="text-xs leading-relaxed sm:text-sm">
@@ -87,7 +94,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
                 </thead>
                 <tbody className="divide-y divide-slate-100 font-mono tabular-nums">
                   <tr className="bg-emerald-50/60 font-bold text-emerald-950">
-                    <td className="px-3 py-2 font-sans">DealLens (Gemini v2)</td>
+                    <td className="px-3 py-2 font-sans">DealLens (BayesGate v2)</td>
                     <td className="px-3 py-2 text-right">62.6%</td>
                     <td className="px-3 py-2 text-right">11.0%</td>
                     <td className="px-3 py-2 text-right">1.9%</td>
@@ -126,7 +133,7 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
               </table>
             </div>
             <p className="text-[11px] text-slate-500">
-              Paired Wilcoxon tests vs all 3 baselines: p ≤ 0.0005 on weekly total, p ≤ 4.88e-5 on regret & NDCG@3. Full reports live in <code>docs/</code> in the repository.
+              Paired Wilcoxon tests vs all 3 baselines: p ≤ 0.0005 on weekly total, p ≤ 4.88e-5 on regret & NDCG@3. Full verification and simulation reports are included with the project.
             </p>
           </section>
         </div>

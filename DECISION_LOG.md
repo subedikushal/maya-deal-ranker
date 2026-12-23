@@ -16,7 +16,7 @@ Maya buys houses either to renovate and resell (Flip) or to renovate/hold and re
    - **Options:** Ignore ZIP validity vs. hard-quarantine only vs. hard-quarantine default with a visible Soft ZIP toggle.
    - **Why:** 13 of the 30 synthetic seed listings use PO-Box-only ZIPs (10 Active/New, 3 Pending; 11 trigger `NON_ZCTA_ZIP` quarantine because the other 2 are already quarantined as Pending). In real life those are data errors that kill due diligence. Adding an inline **Switch to Soft ZIP Warning** banner explains why they were blocked and lets evaluators test scoring them with a confidence penalty instead.
 
-3. **Decision (Technical / Math): Gemini v2 scale-invariant Bayesian Flip scoring + fixed anchors (strict IIA).**
+3. **Decision (Technical / Math): BayesGate v2 (*Bayesian Gated Multi-Track Underwriting Engine*) scale-invariant Flip scoring + fixed anchors (strict IIA).**
    - **Options:** Batch min-max weighted sum vs. unscaled dollar anchors (v1) vs. fixed scale-invariant anchors with one-sided Bayesian Winner's-Curse ARV shrinkage (v2).
    - **Why:** Batch min-max reshuffles the Top 3 whenever a junk outlier arrives (`48/52` weeks in simulation). v1's dollar Flip anchors over-scored expensive thin-margin house `P007`. v2 anchors on `Margin_ARV [10%, 26%]`, `EAR_+30d [25%, 250%]`, and `P(NFP >= max($30k, 10% ARV)) [10%, 85%]` after shrinking high unverified spreads toward a `17%` prior (`σ = 8%`). Result: `0/52` IIA reversals and `P004`/`P011` correctly outrank `P007`.
 

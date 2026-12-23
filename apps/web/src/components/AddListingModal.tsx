@@ -199,7 +199,7 @@ export function AddListingModal({ open, onClose, onAdded }: AddListingModalProps
                 className="col-span-2 mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-slate-900 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
               >
                 {busy && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save to Postgres & Re-Rank
+                Save & Re-Rank Deals
               </button>
             </form>
           ) : (

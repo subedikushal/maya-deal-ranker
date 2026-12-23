@@ -34,8 +34,11 @@ export function Header({
               <h1 className="truncate text-base font-bold tracking-tight text-slate-900 sm:text-lg">
                 DealLens
               </h1>
-              <span className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 sm:inline-flex">
-                Gemini v2 · {settings.levered ? 'Levered' : 'All-Cash'}
+              <span
+                className="hidden rounded-full border border-emerald-200 bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 sm:inline-flex"
+                title="BayesGate v2 — Bayesian Gated Multi-Track Underwriting Engine"
+              >
+                BayesGate v2 · {settings.levered ? 'Levered' : 'All-Cash'}
               </span>
             </div>
             <p className="truncate text-xs text-slate-500">
@@ -54,8 +57,14 @@ export function Header({
           >
             <Star className={`h-3.5 w-3.5 ${summary.shortlisted > 0 ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}`} />
             <span className="hidden sm:inline">Shortlist</span>
-            <span className="tabular-nums rounded-full bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-800">
-              {summary.shortlisted}
+            <span
+              className={`tabular-nums rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
+                summary.shortlisted >= 3
+                  ? 'bg-emerald-100 text-emerald-800'
+                  : 'bg-slate-100 text-slate-800'
+              }`}
+            >
+              {summary.shortlisted}/3
             </span>
           </button>
 

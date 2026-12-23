@@ -1,4 +1,4 @@
-import { AlertCircle, Database, Loader2, ShieldAlert } from 'lucide-react'
+import { AlertCircle, Database, GitCompareArrows, Loader2, ShieldAlert, Star } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AddListingModal } from './components/AddListingModal'
 import { AssumptionsDrawer } from './components/AssumptionsDrawer'
@@ -47,6 +47,14 @@ export default function App() {
     () => data?.listings.find((x) => x.id === selectedId) ?? null,
     [data, selectedId],
   )
+
+  const compareModeLabel = useMemo(() => {
+    if (!data) return 'Default Top 3'
+    if (compareIds.length > 0) return `Selected picks (${compareIds.length})`
+    const shortlisted = data.listings.filter((x) => x.is_shortlisted)
+    if (shortlisted.length >= 2) return `Your saved shortlist (${Math.min(shortlisted.length, 4)})`
+    return 'Default Top 3'
+  }, [data, compareIds])
 
   const compareItems = useMemo(() => {
     if (!data) return []
@@ -143,7 +151,7 @@ export default function App() {
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#F6F7F9] px-4">
         <Loader2 className="h-7 w-7 animate-spin text-slate-800" />
         <p className="text-sm font-medium text-slate-600">
-          Running Gemini v2 underwriting & Monte Carlo simulations…
+          Scoring deals with BayesGate v2 underwriting…
         </p>
       </div>
     )
@@ -197,8 +205,7 @@ export default function App() {
             <div className="flex items-start gap-2.5 sm:items-center">
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 sm:mt-0" />
               <p>
-                <strong>{data.summary.non_zcta_quarantined} listings</strong> carry non-residential USPS PO-Box ZIPs (caught via the 2026 U.S. Census ZCTA master).
-                Some synthetic challenge listings invent PO-Box ZIPs.
+                <strong>{data.summary.non_zcta_quarantined} listings</strong> use PO-Box-only ZIP codes (non-residential) and were held back.
               </p>
             </div>
             <button
@@ -228,6 +235,65 @@ export default function App() {
           </div>
         )}
 
+        {/* Compact 3-Pick Goal Bar */}
+        <section
+          aria-label="Your 3-pick shortlist progress"
+          className="flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-xs sm:flex-row sm:items-center sm:px-5"
+        >
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="flex items-center gap-2">
+              <Star
+                className={`h-4 w-4 ${
+                  data.summary.shortlisted > 0 ? 'fill-amber-400 text-amber-500' : 'text-slate-400'
+                }`}
+              />
+              <span className="text-sm font-bold text-slate-900">
+                Your 3-Pick Shortlist{' '}
+                <span className="tabular-nums text-slate-500">
+                  ({data.summary.shortlisted} / 3)
+                </span>
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5" aria-hidden="true">
+              {[0, 1, 2].map((idx) => (
+                <span
+                  key={idx}
+                  className={`h-2 w-7 rounded-full transition-colors ${
+                    idx < data.summary.shortlisted
+                      ? data.summary.shortlisted >= 3
+                        ? 'bg-emerald-500'
+                        : 'bg-amber-400'
+                      : 'bg-slate-200'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <span className="text-xs text-slate-500">
+              {data.summary.shortlisted === 0
+                ? 'Star your favorites to lock in 3 deals.'
+                : data.summary.shortlisted < 3
+                  ? `${3 - data.summary.shortlisted} more ${3 - data.summary.shortlisted === 1 ? 'pick' : 'picks'} to go.`
+                  : 'Shortlist ready — compare side by side.'}
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (data.summary.shortlisted >= 2 && compareIds.length < 2) {
+                setCompareIds([])
+              }
+              setCompareOpen(true)
+            }}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white transition hover:bg-slate-800"
+          >
+            <GitCompareArrows className="h-3.5 w-3.5" />
+            <span>{data.summary.shortlisted >= 2 ? 'Compare My Picks' : 'Compare Top 3'}</span>
+          </button>
+        </section>
+
         <TopThreeGrid
           top3={data.top_3}
           compareIds={compareIds}
@@ -251,8 +317,8 @@ export default function App() {
           <div className="flex items-center gap-2">
             <Database className="h-3.5 w-3.5 text-emerald-600" />
             <span>
-              Persisted in <strong>{dbMode === 'postgres' ? 'Neon Postgres' : 'SQLite (test)'}</strong> · Computed in{' '}
-              <span className="font-mono">{data.compute_ms} ms</span> · MC n={data.settings.n_mc.toLocaleString()}
+              Saved in <strong>{dbMode === 'postgres' ? 'cloud database' : 'local test DB'}</strong> · Computed in{' '}
+              <span className="font-mono">{data.compute_ms} ms</span> · {data.settings.n_mc.toLocaleString()} stress runs
             </span>
           </div>
           <div className="flex items-center gap-3">
@@ -282,6 +348,7 @@ export default function App() {
       <CompareDrawer
         open={compareOpen}
         items={compareItems}
+        sourceLabel={compareModeLabel}
         onClose={() => setCompareOpen(false)}
         onInspect={setSelectedId}
         onRemove={(id) => setCompareIds((prev) => prev.filter((x) => x !== id))}

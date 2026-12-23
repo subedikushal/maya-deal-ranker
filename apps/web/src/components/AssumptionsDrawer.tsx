@@ -68,7 +68,7 @@ export function AssumptionsDrawer({
         </div>
 
         <div className="flex-1 space-y-5 overflow-y-auto p-5">
-          {/* Interactive Controls (persisted in Postgres) */}
+          {/* Interactive Controls (saved automatically) */}
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
@@ -111,7 +111,7 @@ export function AssumptionsDrawer({
             </div>
             {busy && (
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Re-ranking inbox & saving to Postgres…
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Re-ranking inbox & saving changes…
               </div>
             )}
           </div>
@@ -130,7 +130,7 @@ export function AssumptionsDrawer({
                   <span className="text-right font-mono">{data.constants.permanent_loan.max_ltv_pct}% / {data.constants.permanent_loan.interest_rate_pct}% / {data.constants.permanent_loan.term_months}mo</span>
                   <span className="text-slate-500">Resale Comm + Concessions</span>
                   <span className="text-right font-mono">{data.constants.flip_resale.agent_commission_pct}% + {data.constants.flip_resale.seller_concessions_pct}%</span>
-                  <span className="text-slate-500">Bayesian Spread Prior</span>
+                  <span className="text-slate-500">ARV Safety Prior</span>
                   <span className="text-right font-mono">μ={data.constants.flip_resale.bayesian_spread_prior_mean_pct}%, σ={data.constants.flip_resale.bayesian_spread_prior_sd_pct}%</span>
                 </div>
               </div>
@@ -177,7 +177,7 @@ export function AssumptionsDrawer({
               className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               <Download className="h-4 w-4" />
-              Export Ranked Deals (94-Column CSV)
+              Export Spreadsheet CSV (94 cols)
             </a>
             <button
               type="button"

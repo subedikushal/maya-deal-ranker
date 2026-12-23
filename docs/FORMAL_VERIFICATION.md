@@ -1,4 +1,6 @@
-# Formal Verification Report — Maya's Real Estate Deal-Ranking Algorithm
+# Formal Verification Report — BayesGate v2 Deal-Ranking Algorithm
+
+*BayesGate v2 (`bayesgate-v2`): Bayesian Gated Multi-Track Underwriting Engine.*
 
 **Result:** **`23 / 23` Formal Verification Obligations PASSED (`18,716.8 ms` total runtime, exit code `0`)**
 
@@ -6,16 +8,16 @@
 | :--- | :--- | :--- | :---: | ---: |
 | **Layer 1: Universal SMT Proofs** | `z3-solver 5.5.0` | 13 theorems proved `unsat` across all $\mathbb{R}$ *(plus 1 `sat` refutation of min-max)* | **13 / 13 PROVED** | `14,253.8 ms` |
 | **Layer 2: Exact Symbolic Algebra** | `sympy 1.14.0` | 5 exact closed-form financial identities (`simplify(lhs - rhs) == 0`) | **5 / 5 PROVED** | `240.2 ms` |
-| **Layer 3: Refinement Fuzzing** | `hypothesis 6.177.3` | 5 property-based suites directly executing [engine.py](file:///Users/ksubedi1/maya-ranking/gemini-algorithm/engine.py), [market_data.py](file:///Users/ksubedi1/maya-ranking/gemini-algorithm/market_data.py), and `_record_to_row` | **5 / 5 VERIFIED** | `4,222.8 ms` |
-| **Regression Suite** | [test_ranker.py](file:///Users/ksubedi1/maya-ranking/gemini-algorithm/test_ranker.py) | 2026 ZCTA master (`33,791`), 3-row & 40-row parity, dirty CSVs, IIA, all-cash, v2 shrinkage/overrides/`NEW_STATUS_STALE` | **8 / 8 PASSED** | — |
+| **Layer 3: Refinement Fuzzing** | `hypothesis 6.177.3` | 5 property-based suites directly executing [engine.py](../apps/api/engine.py), [market_data.py](../apps/api/market_data.py), and `_record_to_row` | **5 / 5 VERIFIED** | `4,222.8 ms` |
+| **Regression Suite** | [test_ranker.py](../apps/api/tests/test_ranker.py) | 2026 ZCTA master (`33,791`), 3-row & 40-row parity, dirty CSVs, IIA, all-cash, v2 shrinkage/overrides/`NEW_STATUS_STALE` | **8 / 8 PASSED** | — |
 
-Structured machine-readable proof log: [formal_verification.json](file:///Users/ksubedi1/maya-ranking/gemini-algorithm/output/formal_verification.json) · Verifier source: [formal_verify.py](file:///Users/ksubedi1/maya-ranking/gemini-algorithm/formal_verify.py).
+Structured machine-readable proof log: `apps/api/output/formal_verification.json` · Verifier source: `apps/api/tests/formal_verify.py`.
 
 ---
 
 ## 1. Pre-Audit Invariant Holes Caught & Fixed in `engine.py`
 
-Static formal audit before running Z3/Hypothesis surfaced **3 real input-domain edge cases**, all patched in [engine.py](file:///Users/ksubedi1/maya-ranking/gemini-algorithm/engine.py) with zero impact on existing default parity tests (`max |ΔS_adj| = 0.004300`):
+Static formal audit before running Z3/Hypothesis surfaced **3 real input-domain edge cases**, all patched in [engine.py](../apps/api/engine.py) with zero impact on existing default parity tests (`max |ΔS_adj| = 0.004300`):
 
 1. **Negative `repair_estimate` could fabricate phantom profit:** Previously `repair_estimate < 0` was accepted and subtracted from project cost. Patched `audit_data_quality` to quarantine with `INVALID_REPAIR_ESTIMATE`, and clamped `r0_raw = max(0.0, ...)` across `closed_form_flip_mao`, `underwrite_flip`, `underwrite_bh`, `underwrite_brrrr`, `mc_simulate_property`, and `rank_properties`.
 2. **Negative `beds` / `baths` bypassed Stage 0:** Patched `audit_data_quality` to quarantine with `INVALID_BEDS_BATHS` whenever `beds < 0` or `baths < 0`.
@@ -25,9 +27,9 @@ Static formal audit before running Z3/Hypothesis surfaced **3 real input-domain 
 
 ---
 
-## 2. Gemini v2 Flip Anchors & Complete Obligation Table (23 / 23)
+## 2. BayesGate v2 Flip Anchors & Complete Obligation Table (23 / 23)
 
-Gemini v2 replaces the v1 dollar-denominated Flip pillars with **scale-invariant, Bayesian-shrunk Flip utility pillars** (BH and BRRRR anchors unchanged):
+BayesGate v2 replaces the v1 dollar-denominated Flip pillars with **scale-invariant, Bayesian-shrunk Flip utility pillars** (BH and BRRRR anchors unchanged):
 
 - `Margin_ARV` on `[10%, 26%]` × `0.30`
 - `EAR_+30d` on `[25%, 250%]` × `0.25` *(raised cap from `60%` so passing flips no longer saturate at `100.0`)*
@@ -91,12 +93,11 @@ Formal verification proves properties **of the mathematical model and Python ref
 ## 4. Reproduce
 
 ```bash
-cd /Users/ksubedi1/maya-ranking/gemini-algorithm
+cd apps/api
 
 # 3-layer formal verification (Z3 + SymPy + Hypothesis)
-uv run --with z3-solver --with sympy --with hypothesis --with numpy --with scipy \
-  python3 formal_verify.py --json output/formal_verification.json
+PYTHONPATH=. .venv/bin/python tests/formal_verify.py --json output/formal_verification.json
 
 # Standard regression suite
-python3 test_ranker.py
+PYTHONPATH=. .venv/bin/python tests/test_ranker.py
 ```

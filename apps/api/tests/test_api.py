@@ -45,7 +45,7 @@ def test_health_and_auto_seed(client: TestClient) -> None:
     assert body["status"] == "ok"
     assert body["db"] == "sqlite"
     assert body["listing_count"] == 30
-    assert body["engine_version"] == "gemini-v2"
+    assert body["engine_version"] == "bayesgate-v2"
 
 
 def test_strict_vs_soft_zcta_funnel(client: TestClient) -> None:
