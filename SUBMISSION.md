@@ -15,8 +15,8 @@
 - [x] **AI interaction history:** [`ai-history/antigravity_transcript.md`](ai-history/antigravity_transcript.md) (sanitized full Antigravity transcript)
 - [x] **AI log in the repo:** [`AI_LOG.md`](AI_LOG.md)
 - [x] **Decision log in the repo:** [`DECISION_LOG.md`](DECISION_LOG.md)
-- [ ] **Start and end time of the 24 hours (with timezone):** `[FILL IN: e.g., 2026-12-23 13:40 CST – 2026-12-23 16:45 CST]`
-- [ ] **Roughly how many hours actually worked:** `[FILL IN: e.g., ~3–4 focused hours]`
+- [x] **Start and end time of the 24 hours (with timezone):** `2026-12-23 12:41 CST – 2026-12-23 16:50 CST` (1 hour before session start through final frontend/UX commit `94a241e`)
+- [x] **Roughly how many hours actually worked:** `~5 hours`
 
 ---
 
