@@ -1,0 +1,4 @@
+id,address,city,state,zip,property_type,beds,baths,sqft,year_built,lot_sqft,list_price,arv_estimate,repair_estimate,rent_estimate_monthly,days_listed,status,source
+P001,1525 Hickory Ln,Fort Worth,TX,76114,Single Family,2,3,1976,1986,5535,156000.0,254000,25000.0,2660.0,28,Active,Partner Feed
+P002,2716 Willow Ln,Atlanta,GA,30353,Single Family,4,3,3082,2008,6547,184000.0,252000,33000.0,1520.0,28,Active,Partner Feed
+P003,6302 Maple Ct,Fort Worth,TX,76147,Townhouse,3,1,2320,1999,9925,340000.0,449000,56000.0,3900.0,74,Active,Partner Feed

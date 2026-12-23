@@ -1,0 +1,8 @@
+{
+  "vintage": 2026,
+  "source_url": "https://www2.census.gov/geo/docs/maps-data/data/gazetteer/2026_Gazetteer/2026_Gaz_zcta_national.zip",
+  "count": 33791,
+  "file": "zcta_2026.txt",
+  "sha256": "dd7962961de1a57b2d028e9be4a93dc03ab952354d156ae64b6da1e0c5e2626f",
+  "downloaded_utc": "2026-12-23T20:54:16+00:00"
+}

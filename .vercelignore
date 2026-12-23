@@ -1,0 +1,14 @@
+apps/api/.venv/
+apps/api/tests/
+apps/api/output/
+apps/api/__pycache__/
+apps/web/node_modules/
+apps/web/dist/
+.env
+.env.local
+ai-history/
+docs/
+*.sqlite
+*.sqlite3
+*.db
+.DS_Store

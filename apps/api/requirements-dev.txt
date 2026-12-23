@@ -1,0 +1,5 @@
+pytest>=8.3.0
+httpx>=0.27.0
+z3-solver>=5.5.0
+sympy>=1.14.0
+hypothesis>=6.177.0
