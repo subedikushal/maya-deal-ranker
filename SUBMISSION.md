@@ -11,7 +11,7 @@
 - [x] **Deployed URL (no login wall):** https://maya-deal-ranker.vercel.app
 - [x] **Demo login:** None required (open workspace; use **Assumptions → Reset Workspace** anytime to restore the 30 clean seed listings)
 - [x] **Repo URL (public):** https://github.com/subedikushal/maya-deal-ranker
-- [ ] **Video walkthrough URL (3 to 5 minutes):** `[FILL IN: Unlisted YouTube / Loom URL]`
+- [x] **Video walkthrough URL (3 to 5 minutes):** https://youtu.be/9k7UaXLqh_8
 - [x] **AI interaction history:** [`ai-history/antigravity_transcript.md`](ai-history/antigravity_transcript.md) (sanitized full Antigravity transcript)
 - [x] **AI log in the repo:** [`AI_LOG.md`](AI_LOG.md)
 - [x] **Decision log in the repo:** [`DECISION_LOG.md`](DECISION_LOG.md)

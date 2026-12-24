@@ -7,7 +7,7 @@ A mobile-first real estate underwriting and ranking app powered by **BayesGate v
 **Live URL:** https://maya-deal-ranker.vercel.app  
 **Track:** Track 1 — Investor Marketplace  
 **Repo URL:** https://github.com/subedikushal/maya-deal-ranker  
-**Video walkthrough:** `[FILL IN: 3-5 min Loom / Unlisted YouTube URL]`
+**Video walkthrough:** https://youtu.be/9k7UaXLqh_8
 
 ---
 
