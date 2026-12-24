@@ -1,4 +1,4 @@
-import { Download, Loader2, RotateCcw, X } from 'lucide-react'
+import { ChevronDown, ChevronUp, Download, Loader2, RotateCcw, ShieldCheck, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { api } from '../lib/api'
 import type { AppSettings, AssumptionsResponse } from '../types'
@@ -9,6 +9,11 @@ interface AssumptionsDrawerProps {
   onClose: () => void
   onUpdateSettings: (patch: { levered?: boolean; enforce_zcta?: boolean; n_mc?: number }) => Promise<void>
   onResetDemo: () => Promise<void>
+  onOpenMethodology: () => void
+}
+
+function fmtNum(v: number): string {
+  return String(Number(v.toFixed(2)))
 }
 
 export function AssumptionsDrawer({
@@ -17,9 +22,11 @@ export function AssumptionsDrawer({
   onClose,
   onUpdateSettings,
   onResetDemo,
+  onOpenMethodology,
 }: AssumptionsDrawerProps) {
   const [data, setData] = useState<AssumptionsResponse | null>(null)
   const [busy, setBusy] = useState(false)
+  const [showAnchors, setShowAnchors] = useState(false)
 
   useEffect(() => {
     if (!open) return
@@ -50,36 +57,37 @@ export function AssumptionsDrawer({
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/40" onClick={onClose}>
       <aside
-        className="flex h-full w-full max-w-lg flex-col bg-white shadow-2xl"
+        className="flex h-full w-full max-w-md flex-col bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900">Assumptions & Global Controls</h2>
-            <p className="text-xs text-slate-500">Every number traces to a visible constant below.</p>
+            <h2 className="text-base font-bold text-slate-900">Assumptions & Settings</h2>
+            <p className="text-xs text-slate-500">Defaults used across every ranking.</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+            aria-label="Close assumptions"
+            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex-1 space-y-5 overflow-y-auto p-5">
-          {/* Interactive Controls (saved automatically) */}
-          <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
+          {/* Primary Toggles */}
+          <div className="space-y-3 rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
             <div className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-sm font-semibold text-slate-900">Financing Mode</p>
-                <p className="text-xs text-slate-500">Levered (bridge + perm debt) vs All-Cash basis.</p>
+                <p className="text-xs text-slate-500">Loan-financed vs. all-cash purchases.</p>
               </div>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void toggle({ levered: !settings.levered })}
-                className={`h-9 shrink-0 rounded-lg border px-3 text-xs font-semibold transition ${
+                className={`h-9 shrink-0 rounded-xl border px-3 text-xs font-semibold transition ${
                   settings.levered
                     ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-emerald-300 bg-emerald-50 text-emerald-900'
@@ -89,104 +97,144 @@ export function AssumptionsDrawer({
               </button>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3">
+            <div className="flex items-center justify-between gap-3 border-t border-slate-200/80 pt-3">
               <div>
-                <p className="text-sm font-semibold text-slate-900">2026 Census ZCTA ZIP Gate</p>
-                <p className="text-xs text-slate-500">
-                  Strict quarantines PO-Box-only ZIPs. Soft applies a confidence penalty instead.
-                </p>
+                <p className="text-sm font-semibold text-slate-900">Residential ZIP Filter</p>
+                <p className="text-xs text-slate-500">Hold back PO-Box-only ZIPs automatically.</p>
               </div>
               <button
                 type="button"
                 disabled={busy}
                 onClick={() => void toggle({ enforce_zcta: !settings.enforce_zcta })}
-                className={`h-9 shrink-0 rounded-lg border px-3 text-xs font-semibold transition ${
+                className={`h-9 shrink-0 rounded-xl border px-3 text-xs font-semibold transition ${
                   settings.enforce_zcta
-                    ? 'border-rose-300 bg-rose-50 text-rose-800'
+                    ? 'border-slate-900 bg-slate-900 text-white'
                     : 'border-amber-300 bg-amber-50 text-amber-900'
                 }`}
               >
-                {settings.enforce_zcta ? 'Strict ZCTA' : 'Soft Warning'}
+                {settings.enforce_zcta ? 'Strict' : 'Soft Warning'}
               </button>
             </div>
+
             {busy && (
               <div className="flex items-center gap-1.5 text-xs text-slate-500">
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Re-ranking inbox & saving changes…
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Updating rankings…
               </div>
             )}
           </div>
 
-          {/* Visible Constants */}
+          {/* Clean Readable Constants */}
           {data && (
-            <div className="space-y-4 text-xs">
-              <div className="rounded-xl border border-slate-200 p-4">
-                <h3 className="mb-2 font-bold uppercase tracking-wide text-slate-700">Financing & Resale</h3>
-                <div className="grid grid-cols-2 gap-y-1.5">
-                  <span className="text-slate-500">Bridge LTC / Max ARV</span>
-                  <span className="text-right font-mono">{data.constants.bridge.ltc_purchase_pct}% / {data.constants.bridge.max_arv_pct}%</span>
-                  <span className="text-slate-500">Bridge Rate / Points / Fee</span>
-                  <span className="text-right font-mono">{data.constants.bridge.interest_rate_pct}% / {data.constants.bridge.origination_pts_pct}% / ${data.constants.bridge.admin_fee}</span>
-                  <span className="text-slate-500">Perm LTV / Rate / Term</span>
-                  <span className="text-right font-mono">{data.constants.permanent_loan.max_ltv_pct}% / {data.constants.permanent_loan.interest_rate_pct}% / {data.constants.permanent_loan.term_months}mo</span>
+            <div className="space-y-3 text-xs">
+              <div className="rounded-2xl border border-slate-200/80 p-4">
+                <h3 className="mb-2 font-bold uppercase tracking-wide text-slate-500">
+                  Financing & Resale
+                </h3>
+                <div className="grid grid-cols-2 gap-y-1.5 tabular-nums">
+                  <span className="text-slate-500">Bridge Loan LTC / Max ARV</span>
+                  <span className="text-right font-medium text-slate-900">
+                    {fmtNum(data.constants.bridge.ltc_purchase_pct)}% / {fmtNum(data.constants.bridge.max_arv_pct)}%
+                  </span>
+                  <span className="text-slate-500">Bridge Rate / Points</span>
+                  <span className="text-right font-medium text-slate-900">
+                    {fmtNum(data.constants.bridge.interest_rate_pct)}% / {fmtNum(data.constants.bridge.origination_pts_pct)}%
+                  </span>
+                  <span className="text-slate-500">Rental Loan LTV / Rate</span>
+                  <span className="text-right font-medium text-slate-900">
+                    {fmtNum(data.constants.permanent_loan.max_ltv_pct)}% / {fmtNum(data.constants.permanent_loan.interest_rate_pct)}%
+                  </span>
                   <span className="text-slate-500">Resale Comm + Concessions</span>
-                  <span className="text-right font-mono">{data.constants.flip_resale.agent_commission_pct}% + {data.constants.flip_resale.seller_concessions_pct}%</span>
-                  <span className="text-slate-500">ARV Safety Prior</span>
-                  <span className="text-right font-mono">μ={data.constants.flip_resale.bayesian_spread_prior_mean_pct}%, σ={data.constants.flip_resale.bayesian_spread_prior_sd_pct}%</span>
+                  <span className="text-right font-medium text-slate-900">
+                    {fmtNum(data.constants.flip_resale.agent_commission_pct)}% + {fmtNum(data.constants.flip_resale.seller_concessions_pct)}%
+                  </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 p-4">
-                <h3 className="mb-2 font-bold uppercase tracking-wide text-slate-700">Rental Operating Expenses</h3>
-                <div className="grid grid-cols-2 gap-y-1.5">
+              <div className="rounded-2xl border border-slate-200/80 p-4">
+                <h3 className="mb-2 font-bold uppercase tracking-wide text-slate-500">
+                  Rental Expenses
+                </h3>
+                <div className="grid grid-cols-2 gap-y-1.5 tabular-nums">
                   <span className="text-slate-500">Vacancy / Leasing</span>
-                  <span className="text-right font-mono">{data.constants.rental_opex.vacancy_pct}% / {data.constants.rental_opex.leasing_gsr_pct}%</span>
-                  <span className="text-slate-500">Property Mgmt (% EGI)</span>
-                  <span className="text-right font-mono">{data.constants.rental_opex.property_mgmt_egi_pct}%</span>
-                  <span className="text-slate-500">Maintenance / CapEx (% GSR)</span>
-                  <span className="text-right font-mono">{data.constants.rental_opex.maintenance_gsr_pct}% / {data.constants.rental_opex.capex_gsr_pct}%</span>
-                  <span className="text-slate-500">Imputed Attached HOA</span>
-                  <span className="text-right font-mono">${data.constants.rental_opex.imputed_attached_hoa_mo}/mo</span>
-                  <span className="text-slate-500">Old-Build $0 Rehab Floor</span>
-                  <span className="text-right font-mono">${data.constants.rental_opex.zero_rehab_floor_psf}/sqft</span>
+                  <span className="text-right font-medium text-slate-900">
+                    {fmtNum(data.constants.rental_opex.vacancy_pct)}% / {fmtNum(data.constants.rental_opex.leasing_gsr_pct)}%
+                  </span>
+                  <span className="text-slate-500">Property Mgmt</span>
+                  <span className="text-right font-medium text-slate-900">
+                    {fmtNum(data.constants.rental_opex.property_mgmt_egi_pct)}%
+                  </span>
+                  <span className="text-slate-500">Maintenance / CapEx</span>
+                  <span className="text-right font-medium text-slate-900">
+                    {fmtNum(data.constants.rental_opex.maintenance_gsr_pct)}% / {fmtNum(data.constants.rental_opex.capex_gsr_pct)}%
+                  </span>
+                  <span className="text-slate-500">Missing Townhome HOA</span>
+                  <span className="text-right font-medium text-slate-900">
+                    ${fmtNum(data.constants.rental_opex.imputed_attached_hoa_mo)}/mo
+                  </span>
                 </div>
               </div>
 
-              <div className="rounded-xl border border-slate-200 p-4 space-y-3">
-                <h3 className="font-bold uppercase tracking-wide text-slate-700">Fixed IIA-Safe Scoring Anchors</h3>
-                {(['flip', 'bh', 'brrrr'] as const).map((t) => (
-                  <div key={t}>
-                    <p className="mb-1 font-semibold text-slate-800 uppercase">{t === 'bh' ? 'Buy & Hold' : t}</p>
-                    <div className="space-y-1">
-                      {data.constants.scoring_anchors[t].map((a) => (
-                        <div key={a.pillar} className="flex justify-between text-slate-600">
-                          <span>{a.pillar}</span>
-                          <span className="font-mono">[{a.lo}, {a.hi}] × {a.weight}</span>
+              {/* Collapsed Scoring Anchors */}
+              <div className="overflow-hidden rounded-2xl border border-slate-200/80">
+                <button
+                  type="button"
+                  onClick={() => setShowAnchors((prev) => !prev)}
+                  aria-expanded={showAnchors}
+                  className="flex h-11 w-full items-center justify-between px-4 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                >
+                  <span>Ranking Weights & Anchors</span>
+                  {showAnchors ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                </button>
+                {showAnchors && (
+                  <div className="space-y-3 border-t border-slate-100 p-4">
+                    {(['flip', 'bh', 'brrrr'] as const).map((t) => (
+                      <div key={t}>
+                        <p className="mb-1 font-semibold uppercase text-slate-700">
+                          {t === 'bh' ? 'Buy & Hold' : t}
+                        </p>
+                        <div className="space-y-1">
+                          {data.constants.scoring_anchors[t].map((a) => (
+                            <div key={a.pillar} className="flex justify-between text-slate-600 tabular-nums">
+                              <span>{a.pillar}</span>
+                              <span>
+                                [{a.lo}, {a.hi}] × {a.weight}
+                              </span>
+                            </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
               </div>
             </div>
           )}
 
           {/* Actions */}
-          <div className="flex flex-col gap-2 pt-2">
+          <div className="flex flex-col gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onOpenMethodology}
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/70 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+            >
+              <ShieldCheck className="h-4 w-4 text-emerald-600" />
+              Why Trust DealLens?
+            </button>
             <a
               href="/api/export.csv"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-800 hover:bg-slate-50"
             >
               <Download className="h-4 w-4" />
-              Export Spreadsheet CSV (94 cols)
+              Export CSV
             </a>
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleReset()}
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-lg border border-rose-200 bg-rose-50/70 text-xs font-semibold text-rose-800 hover:bg-rose-100 disabled:opacity-60"
+              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-60"
             >
               <RotateCcw className="h-4 w-4" />
-              Reset Workspace to 30 Seed Listings
+              Reset Demo Listings
             </button>
           </div>
         </div>
