@@ -44,16 +44,17 @@ export function Header({
             <p className="truncate text-xs text-slate-500">
               {summary.total} listings → <strong className="text-slate-800">{summary.pass} Pass</strong>
               {summary.watchlist > 0 ? ` · ${summary.watchlist} Watch` : ''} ·{' '}
-              <span className="text-rose-700">{summary.quarantined} Quarantined</span>
+              <span className="text-rose-700">{summary.quarantined} Blocked</span>
             </p>
           </div>
         </div>
 
-        <nav className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:gap-2 sm:pb-0">
+        <nav className="flex w-full items-center gap-1.5 overflow-x-auto pb-0.5 sm:w-auto sm:gap-2 sm:pb-0">
           <button
             type="button"
             onClick={onOpenShortlist}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
+            aria-label={`Shortlist (${summary.shortlisted} of 3)`}
+            className="inline-flex h-10 min-w-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
           >
             <Star className={`h-3.5 w-3.5 ${summary.shortlisted > 0 ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}`} />
             <span className="hidden sm:inline">Shortlist</span>
@@ -71,10 +72,12 @@ export function Header({
           <button
             type="button"
             onClick={onOpenCompare}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
+            aria-label="Compare deals side by side"
+            title="Compare deals side by side"
+            className="inline-flex h-10 min-w-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
           >
             <GitCompareArrows className="h-3.5 w-3.5 text-slate-500" />
-            <span className="hidden sm:inline">Compare</span>
+            <span>Compare</span>
             {compareCount > 0 && (
               <span className="tabular-nums rounded-full bg-slate-900 px-1.5 py-0.5 text-[11px] font-semibold text-white">
                 {compareCount}
@@ -85,27 +88,31 @@ export function Header({
           <button
             type="button"
             onClick={onOpenAssumptions}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
+            aria-label="Assumptions and Settings"
             title="Assumptions & Settings"
+            className="inline-flex h-10 min-w-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
           >
             <Calculator className="h-3.5 w-3.5 text-slate-500" />
+            <span className="md:hidden">Rules</span>
             <span className="hidden md:inline">Assumptions</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenMethodology}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
+            aria-label="Math, Proofs, and 52-Week Benchmark"
             title="Math, Proofs & 52-Week Simulation"
+            className="inline-flex h-10 min-w-[44px] shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
           >
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-            <span className="hidden md:inline">Proofs</span>
+            <span>Proofs</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenAdd}
-            className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800"
+            aria-label="Add or upload listings"
+            className="inline-flex h-10 min-w-[44px] shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white shadow-xs transition hover:bg-slate-800"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add</span>

@@ -91,14 +91,15 @@ export function AddListingModal({ open, onClose, onAdded }: AddListingModalProps
         className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-slate-200 px-5 py-3.5">
           <h2 className="text-base font-bold text-slate-900">Add Listings</h2>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+            aria-label="Close add listings modal"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -106,7 +107,7 @@ export function AddListingModal({ open, onClose, onAdded }: AddListingModalProps
           <button
             type="button"
             onClick={() => setTab('single')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
+            className={`inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
               tab === 'single' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
             }`}
           >
@@ -115,7 +116,7 @@ export function AddListingModal({ open, onClose, onAdded }: AddListingModalProps
           <button
             type="button"
             onClick={() => setTab('csv')}
-            className={`inline-flex h-9 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
+            className={`inline-flex h-10 items-center gap-1.5 rounded-md px-3 text-xs font-semibold ${
               tab === 'csv' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
             }`}
           >

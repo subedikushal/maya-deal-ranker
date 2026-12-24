@@ -198,7 +198,8 @@ export function CompareDrawer({ open, items, sourceLabel, onClose, onInspect, on
           <button
             type="button"
             onClick={onClose}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+            aria-label="Close comparison"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
           >
             <X className="h-5 w-5" />
           </button>
@@ -227,9 +228,9 @@ export function CompareDrawer({ open, items, sourceLabel, onClose, onInspect, on
                             onClose()
                             onInspect(d.id)
                           }}
-                          className="block truncate text-left text-xs font-bold text-slate-900 hover:underline sm:text-sm"
+                          className="flex min-h-[40px] w-full items-center py-1.5 text-left text-xs font-bold leading-snug text-slate-900 hover:underline sm:text-sm"
                         >
-                          {d.prop.address}
+                          <span className="truncate">{d.prop.address}</span>
                         </button>
                         <div className="mt-1 flex flex-wrap gap-1">
                           <span className={`rounded border px-1 py-0.5 text-[9px] font-semibold sm:px-1.5 sm:text-[10px] ${bucketClasses(d.decision_bucket)}`}>

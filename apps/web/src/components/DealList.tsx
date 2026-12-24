@@ -176,7 +176,7 @@ export function DealList({
                   key={s}
                   type="button"
                   onClick={() => setStrategyFilter(s)}
-                  className={`h-9 shrink-0 rounded-md border px-2.5 text-xs font-medium transition ${
+                  className={`h-10 shrink-0 rounded-md border px-3 text-xs font-medium transition ${
                     strategyFilter === s
                       ? 'border-slate-800 bg-slate-800 text-white'
                       : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
@@ -187,13 +187,13 @@ export function DealList({
               ))}
             </div>
 
-            <label className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 text-xs text-slate-600">
+            <label className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600">
               <ArrowUpDown className="h-3.5 w-3.5 text-slate-400" />
               <span className="sr-only">Sort by</span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortKey)}
-                className="bg-transparent text-xs font-semibold text-slate-800 focus:outline-none"
+                className="h-full bg-transparent text-xs font-semibold text-slate-800 focus:outline-none"
               >
                 <option value="rank">Best Rank</option>
                 <option value="flip_profit">Highest Flip Profit</option>
@@ -374,10 +374,19 @@ export function DealList({
                       <span>ARV <strong className="text-slate-900">{fmtUSD(effArv, true)}</strong></span>
                       <span>Rent <strong className="text-slate-900">{effRent ? `${fmtUSD(effRent)}/mo` : '—'}</strong></span>
                     </div>
-                    <p className="truncate text-xs font-medium text-slate-700">
-                      {item.decision_bucket === 'PASS' ? `Score ${item.final_score.toFixed(1)} · ` : ''}
-                      Trust {confPct}% ({dataTrustLabel(item.dq.confidence_C)}) · {keyMetricText(item)}
-                    </p>
+                    <div className="space-y-0.5 pt-0.5">
+                      <p className="text-xs font-medium text-slate-600 tabular-nums">
+                        {item.decision_bucket === 'PASS' ? (
+                          <>
+                            <strong className="text-slate-900">Score {item.final_score.toFixed(1)}</strong> ·{' '}
+                          </>
+                        ) : null}
+                        Trust {confPct}% ({dataTrustLabel(item.dq.confidence_C)})
+                      </p>
+                      <p className="text-xs font-semibold leading-snug text-slate-900">
+                        {keyMetricText(item)}
+                      </p>
+                    </div>
                   </div>
 
                   <div className="flex shrink-0 flex-col items-end gap-2">
@@ -398,7 +407,7 @@ export function DealList({
                         e.stopPropagation()
                         onToggleCompare(item.id)
                       }}
-                      className={`flex h-9 w-10 items-center justify-center rounded-lg border ${
+                      className={`flex h-10 w-10 items-center justify-center rounded-lg border ${
                         isCompared ? 'border-slate-900 bg-slate-900 text-white' : 'border-slate-200 bg-white text-slate-400'
                       }`}
                       aria-label={`Toggle compare for ${item.id}`}

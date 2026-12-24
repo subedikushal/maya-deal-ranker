@@ -212,7 +212,7 @@ export default function App() {
               type="button"
               disabled={busyBanner}
               onClick={() => void handleUpdateSettings({ enforce_zcta: false })}
-              className="h-9 shrink-0 rounded-lg border border-amber-300 bg-white px-3 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-60"
+              className="h-10 shrink-0 rounded-lg border border-amber-300 bg-white px-3 text-xs font-semibold text-amber-950 transition hover:bg-amber-100 disabled:opacity-60"
             >
               {busyBanner ? 'Updating…' : 'Switch to Soft ZIP Warning'}
             </button>
@@ -228,7 +228,7 @@ export default function App() {
               type="button"
               disabled={busyBanner}
               onClick={() => void handleUpdateSettings({ enforce_zcta: true })}
-              className="h-8 shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
+              className="h-10 shrink-0 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-semibold text-slate-800 hover:bg-slate-100 disabled:opacity-60"
             >
               Restore Strict 2026 ZCTA Gate
             </button>
@@ -321,14 +321,25 @@ export default function App() {
               <span className="font-mono">{data.compute_ms} ms</span> · {data.settings.n_mc.toLocaleString()} stress runs
             </span>
           </div>
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setAssumptionsOpen(true)} className="hover:text-slate-900 hover:underline">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setAssumptionsOpen(true)}
+              className="inline-flex min-h-[40px] items-center rounded-md px-2 hover:bg-slate-100 hover:text-slate-900"
+            >
               Assumptions
             </button>
-            <button type="button" onClick={() => setMethodologyOpen(true)} className="hover:text-slate-900 hover:underline">
+            <button
+              type="button"
+              onClick={() => setMethodologyOpen(true)}
+              className="inline-flex min-h-[40px] items-center rounded-md px-2 hover:bg-slate-100 hover:text-slate-900"
+            >
               23/23 Proofs & Sim
             </button>
-            <a href="/api/export.csv" className="hover:text-slate-900 hover:underline">
+            <a
+              href="/api/export.csv"
+              className="inline-flex min-h-[40px] items-center rounded-md px-2 hover:bg-slate-100 hover:text-slate-900"
+            >
               Export CSV
             </a>
           </div>

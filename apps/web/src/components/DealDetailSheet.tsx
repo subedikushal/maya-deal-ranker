@@ -64,6 +64,8 @@ export function DealDetailSheet({
   onDelete,
 }: DealDetailSheetProps) {
   const labRef = useRef<HTMLElement | null>(null)
+  const resultsRef = useRef<HTMLDivElement | null>(null)
+  const pendingScrollResults = useRef(false)
   const [strategyTab, setStrategyTab] = useState<TrackType>('bh')
   const [notes, setNotes] = useState('')
   const [savingNotes, setSavingNotes] = useState(false)
@@ -102,6 +104,15 @@ export function DealDetailSheet({
     setSimError(null)
     setOverrideStatus(null)
   }, [listing?.id, globalLevered])
+
+  useEffect(() => {
+    if (simResult && pendingScrollResults.current) {
+      pendingScrollResults.current = false
+      requestAnimationFrame(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      })
+    }
+  }, [simResult])
 
   if (!listing) return null
 
@@ -168,6 +179,7 @@ export function DealDetailSheet({
   }
 
   function handleQuickStressRep20() {
+    pendingScrollResults.current = true
     labRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     applyPreset('rep20')
   }
@@ -222,40 +234,38 @@ export function DealDetailSheet({
         className="flex h-full w-full max-w-2xl flex-col bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Sticky Top Verdict Header */}
-        <div className="border-b border-slate-200 bg-white px-4 py-3.5 sm:px-6">
-          <div className="flex items-start justify-between gap-3">
+        {/* Compact Sticky Header (< 140px on mobile for generous scroll area) */}
+        <div className="border-b border-slate-200 bg-white px-4 py-3 sm:px-6">
+          <div className="flex items-start justify-between gap-2.5">
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="rounded bg-slate-900 px-2 py-0.5 font-mono text-xs font-bold text-white tabular-nums">
                   #{listing.rank_overall}
                 </span>
                 <span className="font-mono text-xs font-medium text-slate-500">{listing.id}</span>
-                <span className={`rounded border px-2 py-0.5 text-xs font-semibold ${bucketClasses(listing.decision_bucket)}`}>
+                <span className={`rounded border px-1.5 py-0.5 text-[11px] font-semibold ${bucketClasses(listing.decision_bucket)}`}>
                   {listing.decision_bucket === 'QUARANTINED' ? 'BLOCKED' : listing.decision_bucket}
                 </span>
-                <span className={`rounded border px-2 py-0.5 text-xs font-semibold ${trackClasses(listing.best_track || listing.diag_track)}`}>
+                <span className={`rounded border px-1.5 py-0.5 text-[11px] font-semibold ${trackClasses(listing.best_track || listing.diag_track)}`}>
                   {listing.best_track ? trackLabel(listing.best_track) : `Missed · ${trackLabel(listing.diag_track)}`}
                 </span>
                 {listing.conditional_pick && (
-                  <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                  <span className="inline-flex items-center gap-1 rounded border border-amber-200 bg-amber-50 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">
                     <AlertTriangle className="h-3 w-3" /> CONDITIONAL
                   </span>
                 )}
               </div>
-              <h2 className="mt-1.5 truncate text-lg font-bold text-slate-900">{listing.prop.address}</h2>
-              <p className="text-xs text-slate-500">
-                {listing.prop.city}, {listing.prop.state} {listing.prop.zip} · {countyDisplay} · {listing.prop.property_type} ·{' '}
-                {listing.prop.beds ?? '—'}bd/{listing.prop.baths ?? '—'}ba ·{' '}
-                {listing.prop.sqft ? `${Math.round(listing.prop.sqft).toLocaleString()} sqft` : '—'} · Built{' '}
-                {listing.prop.year_built ?? '—'} · {listing.prop.days_listed ?? 0} DOM · {listing.prop.source}
+              <h2 className="mt-1 truncate text-base font-bold text-slate-900 sm:text-lg">{listing.prop.address}</h2>
+              <p className="truncate text-xs text-slate-500">
+                {listing.prop.city}, {listing.prop.state} {listing.prop.zip} · {countyDisplay} · {listing.prop.beds ?? '—'}bd/{listing.prop.baths ?? '—'}ba ·{' '}
+                {listing.prop.sqft ? `${Math.round(listing.prop.sqft).toLocaleString()} sf` : '—'} · {listing.prop.days_listed ?? 0} DOM
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => onToggleShortlist(listing.id, !listing.is_shortlisted)}
-                className={`flex h-10 w-10 items-center justify-center rounded-lg border transition ${
+                className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border transition ${
                   listing.is_shortlisted
                     ? 'border-amber-300 bg-amber-50 text-amber-700'
                     : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
@@ -267,57 +277,58 @@ export function DealDetailSheet({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
                 aria-label="Close detail"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
           </div>
-
-          <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-slate-50 p-2.5 text-center sm:grid-cols-4">
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Final Score</p>
-              <p className="tabular-nums text-lg font-bold text-slate-900 leading-tight">
-                {listing.decision_bucket === 'PASS' ? listing.final_score.toFixed(1) : '—'}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Data Trust</p>
-              <p className="tabular-nums text-sm font-bold text-slate-900 leading-6">
-                {confPct}%{' '}
-                <span className={`text-[11px] font-semibold ${dataTrustTextClass(listing.dq.confidence_C)}`}>
-                  {dataTrustLabel(listing.dq.confidence_C)}
-                </span>
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">List / Rehab</p>
-              <p className="tabular-nums text-xs font-bold text-slate-900 leading-6 sm:text-sm">
-                {fmtUSD(listing.prop.list_price, true)} / {fmtUSD(listing.prop.repair_estimate, true)}
-              </p>
-            </div>
-            <div>
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">ARV / Rent</p>
-              <p className="tabular-nums text-xs font-bold text-slate-900 leading-6 sm:text-sm">
-                {fmtUSD(effArv, true)} / {effRent ? fmtUSD(effRent) : '—'}
-              </p>
-            </div>
-          </div>
-
-          {/* 1-Tap Quick Stress Check (no mobile scrolling needed) */}
-          <button
-            type="button"
-            onClick={handleQuickStressRep20}
-            className="mt-2.5 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-900 transition hover:bg-blue-100 active:bg-blue-200"
-          >
-            <Zap className="h-3.5 w-3.5 text-blue-700" />
-            <span>Stress Test: +20% Repairs</span>
-          </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-5 sm:px-6">
+        <div className="flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+          {/* Deal Snapshot & 1-Tap Quick Stress Check */}
+          <div className="space-y-2.5">
+            <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center sm:grid-cols-4">
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Final Score</p>
+                <p className="tabular-nums text-lg font-bold text-slate-900 leading-tight">
+                  {listing.decision_bucket === 'PASS' ? listing.final_score.toFixed(1) : '—'}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">Data Trust</p>
+                <p className="tabular-nums text-sm font-bold text-slate-900 leading-6">
+                  {confPct}%{' '}
+                  <span className={`text-[11px] font-semibold ${dataTrustTextClass(listing.dq.confidence_C)}`}>
+                    {dataTrustLabel(listing.dq.confidence_C)}
+                  </span>
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">List / Rehab</p>
+                <p className="tabular-nums text-xs font-bold text-slate-900 leading-6 sm:text-sm">
+                  {fmtUSD(listing.prop.list_price, true)} / {fmtUSD(listing.prop.repair_estimate, true)}
+                </p>
+              </div>
+              <div>
+                <p className="text-[10px] font-medium uppercase tracking-wide text-slate-500">ARV / Rent</p>
+                <p className="tabular-nums text-xs font-bold text-slate-900 leading-6 sm:text-sm">
+                  {fmtUSD(effArv, true)} / {effRent ? fmtUSD(effRent) : '—'}
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleQuickStressRep20}
+              className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-blue-900 transition hover:bg-blue-100 active:bg-blue-200"
+            >
+              <Zap className="h-3.5 w-3.5 text-blue-700" />
+              <span>Stress Test: +20% Repairs</span>
+            </button>
+          </div>
           {/* Why Ranked Here */}
           <section className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
             <h3 className="text-xs font-bold uppercase tracking-wide text-slate-700">Why Ranked Here</h3>
@@ -583,7 +594,7 @@ export function DealDetailSheet({
                   key={p.key}
                   type="button"
                   onClick={() => applyPreset(p.key as 'base' | 'rep20' | 'arv10' | 'rate150' | 'hold30' | 'cash')}
-                  className="h-8 rounded-md border border-blue-200 bg-white px-2.5 text-xs font-semibold text-blue-900 transition hover:bg-blue-100"
+                  className="h-10 rounded-md border border-blue-200 bg-white px-3 text-xs font-semibold text-blue-900 transition hover:bg-blue-100"
                 >
                   {p.label}
                 </button>
@@ -646,7 +657,7 @@ export function DealDetailSheet({
                   placeholder="Optional override"
                   value={verArvInput}
                   onChange={(e) => setVerArvInput(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs"
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs"
                 />
               </label>
               <label className="block text-xs">
@@ -656,7 +667,7 @@ export function DealDetailSheet({
                   placeholder="Optional override"
                   value={verRentInput}
                   onChange={(e) => setVerRentInput(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs"
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs"
                 />
               </label>
               <label className="block text-xs">
@@ -666,7 +677,7 @@ export function DealDetailSheet({
                   placeholder="Optional override"
                   value={hoaInput}
                   onChange={(e) => setHoaInput(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs"
+                  className="mt-1 h-10 w-full rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-xs"
                 />
               </label>
             </div>
@@ -676,7 +687,7 @@ export function DealDetailSheet({
                 type="button"
                 onClick={() => void runSimulation()}
                 disabled={simLoading}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
               >
                 <FlaskConical className="h-3.5 w-3.5" />
                 Run Live Stress Test
@@ -685,7 +696,7 @@ export function DealDetailSheet({
                 type="button"
                 onClick={() => void handleSaveOverrides()}
                 disabled={savingOverrides}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-blue-300 bg-white px-3 text-xs font-semibold text-blue-900 hover:bg-blue-100 disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-blue-300 bg-white px-3.5 text-xs font-semibold text-blue-900 hover:bg-blue-100 disabled:opacity-60"
               >
                 <Save className="h-3.5 w-3.5" />
                 {savingOverrides ? 'Saving…' : 'Save Verified Comps & Re-Rank'}
@@ -696,7 +707,7 @@ export function DealDetailSheet({
             {simError && <p className="text-xs text-rose-700">{simError}</p>}
 
             {simResult && (
-              <div className="overflow-hidden rounded-lg border border-blue-200 bg-white text-xs">
+              <div ref={resultsRef} className="overflow-hidden rounded-lg border border-blue-200 bg-white text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-1 bg-slate-50 px-3 py-1.5 font-semibold text-slate-700">
                   <span>Base vs Stressed ({simResult.compute_ms} ms)</span>
                   {simResult.deltas.verdict_changed && (
@@ -770,7 +781,7 @@ export function DealDetailSheet({
                 type="button"
                 onClick={() => void handleSaveNotes()}
                 disabled={savingNotes}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-60"
               >
                 <Save className="h-3.5 w-3.5" />
                 {savingNotes ? 'Saving…' : 'Save Notes'}
@@ -779,7 +790,7 @@ export function DealDetailSheet({
                 type="button"
                 onClick={() => void handleDelete()}
                 disabled={deleting}
-                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-60"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3.5 text-xs font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-60"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Delete Listing

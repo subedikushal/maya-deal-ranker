@@ -96,7 +96,7 @@ function ScoreMathDisclosure({ item }: { item: RankedListing }) {
           e.stopPropagation()
           setOpen((prev) => !prev)
         }}
-        className="flex w-full items-center justify-between px-2.5 py-1.5 text-[11px] font-medium text-slate-600 transition hover:text-slate-900"
+        className="flex min-h-[40px] w-full items-center justify-between px-3 py-2 text-xs font-medium text-slate-600 transition hover:text-slate-900"
         aria-expanded={open}
       >
         <span>{open ? 'Hide score math' : 'Show score math'}</span>
@@ -312,7 +312,7 @@ export function TopThreeGrid({
                 <button
                   type="button"
                   onClick={() => onToggleShortlist(item.id, !item.is_shortlisted)}
-                  className={`inline-flex h-11 items-center justify-center gap-1 rounded-lg border px-3 text-xs font-semibold transition ${
+                  className={`inline-flex h-11 min-w-[44px] items-center justify-center gap-1 rounded-lg border px-3 text-xs font-semibold transition ${
                     item.is_shortlisted
                       ? 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -326,11 +326,12 @@ export function TopThreeGrid({
                 <button
                   type="button"
                   onClick={() => onToggleCompare(item.id)}
-                  className={`inline-flex h-11 items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition ${
+                  className={`inline-flex h-11 min-w-[44px] items-center justify-center gap-1 rounded-lg border px-2.5 text-xs font-medium transition ${
                     isCompared
                       ? 'border-slate-900 bg-slate-900 text-white'
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
+                  aria-label={isCompared ? `Remove ${item.id} from comparison` : `Select ${item.id} for comparison`}
                   title="Select for side-by-side comparison"
                 >
                   {isCompared ? <CheckSquare className="h-4 w-4" /> : <Square className="h-4 w-4 text-slate-400" />}

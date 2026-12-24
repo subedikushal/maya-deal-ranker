@@ -14,20 +14,21 @@ export function MethodologyModal({ open, onClose }: MethodologyModalProps) {
         className="flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4">
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-emerald-600" />
-            <div>
-              <h2 className="text-base font-bold text-slate-900">Math, Formal Proofs & 52-Week Benchmark</h2>
+        <div className="flex items-start justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:items-center sm:px-5 sm:py-4">
+          <div className="flex min-w-0 items-start gap-2 sm:items-center">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 sm:mt-0" />
+            <div className="min-w-0">
+              <h2 className="text-base font-bold leading-snug text-slate-900">Math, Formal Proofs & 52-Week Benchmark</h2>
               <p className="text-xs text-slate-500">BayesGate v2 — Bayesian Gated Multi-Track Underwriting Engine.</p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
+            aria-label="Close proofs modal"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
