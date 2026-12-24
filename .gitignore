@@ -28,5 +28,3 @@ apps/web/dist/
 *.sqlite3
 *.db
 apps/api/output/
-.vercel
-.env*

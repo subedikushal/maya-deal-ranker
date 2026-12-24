@@ -19,12 +19,12 @@ Maya receives ~40 listings a week and has 10 minutes between meetings to pick th
 
 Open https://maya-deal-ranker.vercel.app (no login required):
 
-1. **Top 3 Above the Fold (30-second triage):** Immediately highlights the Top 3 `PASS` deals (`#1 P021 Buy & Hold`, `#2 P004 Buy & Hold`, `#3 P023 Flip [CONDITIONAL]`) with strategy pills, confidence meter (`C` and multiplier `γ`), 3 key metrics, and a 1-line formula breakdown showing exactly how each score was built.
-2. **Actionable Data-Integrity Banner:** Automatically flags synthetic non-residential USPS PO-Box ZIPs via the **2026 U.S. Census ZCTA master (`33,791` ZCTAs)** — in Strict mode, 11 of the 13 non-ZCTA seed rows trigger `NON_ZCTA_ZIP` quarantine (the other 2 are already quarantined as Pending). Tap **Switch to Soft ZIP Warning** to score them with a confidence penalty instead.
-3. **Fast Funnel Narrowing & Search:** Filter across `Pass`, `Shortlist`, `Watchlist`, `Rejected`, `Quarantined`, or `All`, plus strategy chips and search. Designed as a clean table on desktop and single-column touch cards on mobile.
-4. **Under-1-Minute Deal Audit Drawer:** Click **Inspect Deal** on any listing to see plain-English ranking explanation, Stage-1 non-compensatory pass/fail gates, itemized **Flip**, **Buy & Hold**, and **BRRRR** waterfalls (county non-homestead tax rates, HOA imputation, bridge/perm debt), raw vs. **Bayesian shrunk ARV**, Monte Carlo `P10 / P50 / P90` + `CVaR95`, and break-even cushions.
-5. **Live Sensitivity & Verified Comp Lab:** One-tap presets (`+20% Repairs`, `−10% ARV`, `+1.5% Rates`, `+30d Hold`, `All-Cash`) plus sliders and `Verified ARV` / `Verified Rent` / `HOA` overrides that hit the real Python engine (`POST /api/listings/{id}/simulate`) in ~25 ms. Save verified comps to Neon Postgres to tighten uncertainty and re-rank the whole inbox.
-6. **Persistent Shortlist, Notes, Compare & CSV Import/Export:** Star deals, write investor notes, compare 2–4 properties side by side, toggle global Levered vs. All-Cash or Strict vs. Soft ZCTA, add single listings or upload/paste CSVs, export the 94-column ranked CSV, or reset to the 30 seed listings.
+1. **Top 3 to Walk First (30-second triage):** Immediately highlights the Top 3 viable deals (`#1 P021 Buy & Hold`, `#2 P004 Buy & Hold`, `#3 P023 Flip [Verify]`) with rank, strategy badge, score, 4 aligned core inputs (`List / Rehab / ARV / Rent`), 3 key return metrics, a plain-English **Data Trust** meter (`77% · Good`, `90% · Strong`), and tap-friendly **`(i)`** glossary sheets instead of inline formula clutter.
+2. **Residential ZIP Protection Banner:** Automatically flags synthetic non-residential USPS PO-Box ZIPs via the **2026 U.S. Census ZCTA master (`33,791` ZCTAs)** — of the 13 non-ZCTA seed rows, **11 emit `NON_ZCTA_ZIP`** (8 Active/New + 3 Pending: `P012`, `P025`, `P028`) and **2 Active rows (`P002`, `P003`) emit `NON_RESIDENTIAL_ZIP`**. Tap **Review anyway** in the banner (or **Assumptions → Residential ZIP Filter: Soft Warning**) to score them with a confidence penalty instead; tap **Restore filter** to return to strict mode.
+3. **All Listings Funnel & Search:** Filter across `Viable`, `Shortlist`, `Watch`, `Skipped`, `Blocked`, and `All`, plus a strategy filter and `Sort by` dropdown. Designed as a clean table on desktop and single-column touch cards on mobile.
+4. **Under-1-Minute Deal Audit Drawer:** Tap **Inspect Deal** on any listing for plain-English **Why It Ranked Here**, **Things to Verify**, and **Key Returns** across **Buy & Hold**, **Flip**, and **BRRRR** (with local county tax rates, **Conservative ARV**, and **Max Offer (MAO)**). Tap **Show full breakdown & safety checks** to expand Stage-1 gates, itemized cost waterfalls, and break-even cushions; full Monte Carlo `P10 / P50 / P90` and `CVaR95` remain available via the API and 94-column CSV export.
+5. **Live Stress Test & Verified Comps:** One-tap presets (`Base`, `+20% Repairs`, `−10% ARV`, `+1.5% Rates`, `All-Cash`) plus collapsible custom Rehab/ARV/Rate sliders and `Verified ARV` / `Verified Rent` / `Actual HOA` overrides that hit the real Python engine (`POST /api/listings/{id}/simulate`; `hold_delay_days` is also supported via the API). Save verified comps to Neon Postgres to tighten uncertainty and re-rank the whole inbox.
+6. **Your 3 Picks, Compare, Why Trust & CSV Import/Export:** Star favorites into **Your 3 Picks**, compare 2–4 properties side by side (**12 curated rows** with green winner highlights), open **Why Trust DealLens?** (52-week benchmark table + `23/23` verification badge), toggle Levered vs. All-Cash or reset demo data under **Assumptions & Settings → Reset Demo Listings**, add/upload CSVs via **+ Add**, or export the 94-column CSV.
 
 ## Key decisions
 
@@ -100,6 +100,9 @@ PYTHONPATH=. .venv/bin/python tests/formal_verify.py --json output/formal_verifi
 
 # 4. 52-Week Latent Ground-Truth Oracle Simulation (2,080 unseen listings)
 PYTHONPATH=. .venv/bin/python tests/simulate_unseen.py
+
+# 5. Frontend TypeScript check + production Vite build
+cd ../web && npx tsc --noEmit && npm run build
 ```
 
 Detailed reports:
@@ -114,8 +117,8 @@ Detailed reports:
 
 ## Known limitations
 
-- **Shared single workspace (no auth):** Anyone with the URL shares the same Neon Postgres shortlist, notes, and listings (deliberate choice to avoid a login wall for evaluators; resettable via **Assumptions → Reset Workspace**).
-- **Synthetic market lookups:** Exact county tax/insurance/FMR profiles exist for 10 major metros; unseen cities fall back to state non-homestead defaults (`STATE_DEFAULT`, `pi = 0.05`).
+- **Shared single workspace (no auth):** Anyone with the URL shares the same Neon Postgres shortlist, notes, and listings (deliberate choice to avoid a login wall for evaluators; resettable via **Assumptions & Settings → Reset Demo Listings**).
+- **Synthetic market lookups:** Exact county tax/insurance/FMR profiles exist for 10 major metros; unseen cities fall back to state non-homestead defaults (lookup tier `STATE_DEFAULT`, emitted flag code `MARKET_STATE_DEFAULT`, `pi = 0.05`).
 - **Static ZCTA vintage:** `zcta_2026.txt` reflects the 2026 U.S. Census Gazetteer (`ALAND > 0`); brand-new postal splits can lag up to 12 months.
 - **No live MLS / paid AVM feed:** Estimates come from CSV/user input, though verified comp overrides tighten Monte Carlo variance immediately.
 - **Rate/hold shift approximation in Sensitivity Lab:** In `/api/listings/{id}/simulate`, `repair_shock_pct` and `arv_shock_pct` re-run full Monte Carlo; `rate_shock_bps` and `hold_delay_days` shift the MC distribution analytically via deterministic delta for fast interactive response (~25 ms).

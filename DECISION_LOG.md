@@ -14,7 +14,7 @@ Maya buys houses either to renovate and resell (Flip) or to renovate/hold and re
 
 2. **Decision (Data / Product): Quarantine non-residential USPS PO-Box ZIPs with the 2026 U.S. Census ZCTA master (`33,791` ZCTAs), PLUS add a 1-click Soft ZIP Warning toggle.**
    - **Options:** Ignore ZIP validity vs. hard-quarantine only vs. hard-quarantine default with a visible Soft ZIP toggle.
-   - **Why:** 13 of the 30 synthetic seed listings use PO-Box-only ZIPs (10 Active/New, 3 Pending; 11 trigger `NON_ZCTA_ZIP` quarantine because the other 2 are already quarantined as Pending). In real life those are data errors that kill due diligence. Adding an inline **Switch to Soft ZIP Warning** banner explains why they were blocked and lets evaluators test scoring them with a confidence penalty instead.
+   - **Why:** 13 of the 30 synthetic seed listings use PO-Box-only ZIPs: **11 emit `NON_ZCTA_ZIP`** (8 Active/New + 3 Pending: `P012`, `P025`, `P028`) and **2 Active rows (`P002`, `P003`) emit `NON_RESIDENTIAL_ZIP`**. In real life those are data errors that kill due diligence. Adding a slim **11 PO-Box ZIPs held back** banner with **`Review anyway`** / **`Restore filter`** explains why they were blocked and lets evaluators test scoring them with a confidence penalty instead.
 
 3. **Decision (Technical / Math): BayesGate v2 (*Bayesian Gated Multi-Track Underwriting Engine*) scale-invariant Flip scoring + fixed anchors (strict IIA).**
    - **Options:** Batch min-max weighted sum vs. unscaled dollar anchors (v1) vs. fixed scale-invariant anchors with one-sided Bayesian Winner's-Curse ARV shrinkage (v2).
@@ -37,9 +37,9 @@ Maya buys houses either to renovate and resell (Flip) or to renovate/hold and re
 
 ## What I cut
 
-- **User accounts / auth / multi-tenancy:** Evaluators shouldn't hit a login wall on a 10-minute review. One shared Postgres workspace with a **Reset Workspace** button hits the brief cleanly.
+- **User accounts / auth / multi-tenancy:** Evaluators shouldn't hit a login wall on a 10-minute review. One shared Postgres workspace with a **Reset Demo Listings** button hits the brief cleanly.
 - **Live MLS / Zillow / RentCast API scraping:** Unreliable, rate-limited, and requires paid keys. CSV upload + verified comp overrides work anywhere.
-- **AI-generated prose summaries & email alerts:** Deterministic template explanations traced straight to formulas and `π` penalties are strictly more trustworthy than LLM prose that might hallucinate a dollar amount.
+- **Inline formula dumps & AI prose summaries:** Deterministic explanations traced to visible constants are strictly more trustworthy than LLM prose that might hallucinate a dollar amount, and replacing inline card formula accordions with tap-friendly **`(i)`** plain-English glossary sheets (`InfoTip`) keeps mobile triage minimal while full breakdowns stay one tap away.
 
 ## What broke
 
